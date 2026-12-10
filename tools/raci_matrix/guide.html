@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RACI Matrix: how to use it</title>
+<link rel="icon" type="image/png" href="../../hub/img/favicon.png" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/png" href="../../hub/img/favicon-white.png" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="../../hub/theme.css">
+<link rel="stylesheet" href="../../hub/guide.css">
+<script src="../../hub/tool.js"></script>
+<!--
+  VISUAL GUIDE for RACI Matrix. Opened by the tool's Help button.
+  Edit the text here directly. Pictures are in guide/ and can be retaken with
+  hub/guide-screenshots.py after the tool's look changes.
+-->
+</head>
+<body>
+<div class="scene"></div>
+<div class="g-wrap">
+
+<div class="g-top">
+  <span class="tool-logo"><img class="logo-for-light" src="../../hub/img/kbc-logo.png" alt="KBC"><img class="logo-for-dark" src="../../hub/img/kbc-logo-white.png" alt="KBC"></span>
+  <span class="crumb">Tools Hub · <b>RACI Matrix</b> guide</span>
+  <span class="spacer"></span>
+  <a class="btn primary" href="index.html">Open the tool</a>
+  <button class="icon-btn" type="button" data-kbc-theme-toggle></button>
+</div>
+
+<header class="g-hero">
+  <h1>RACI Matrix</h1>
+  <p class="tagline">Who is Responsible, Accountable, Consulted and Informed, for every task.</p>
+  <img class="shot" src="guide/hero.png" alt="A RACI matrix grouped by phase with colored R, A, C and I badges" loading="lazy">
+  <p class="caption">The example project matrix.</p>
+  <p class="intro">List your tasks and one column per role, mark each cell R, A, C or I, and get a clear matrix grouped by phase. The tool also checks the rules: every task needs exactly one Accountable and at least one Responsible.</p>
+</header>
+<section class="g-sec" id="contents">
+  <h2>Contents</h2>
+  <table class="g-contents"><tbody><tr><td><a href="#quick-start">Quick start</a></td><td>From list to matrix</td></tr><tr><td><a href="#what-you-need">What you need</a></td><td>How to lay out your CSV</td></tr><tr><td><a href="#screen">The screen at a glance</a></td><td>Every part, numbered</td></tr><tr><td><a href="#steps">Step by step</a></td><td>Data, checking, exporting</td></tr><tr><td><a href="#troubleshooting">Troubleshooting</a></td><td>Fixes for common problems</td></tr><tr><td><a href="#reference">Reference</a></td><td>The RACI rules</td></tr></tbody></table>
+</section>
+<section class="g-sec" id="quick-start">
+  <h2>Quick start</h2>
+  <div class="g-quick"><div><b class="step">1. Get your data</b>Fill in the <b>CSV template</b> in Excel, or edit the example.</div><div><b class="step">2. Paste and render</b>Paste into <b>CSV data</b> and click <b>Render</b>.</div><div><b class="step">3. Check</b>Read the <b>Validation</b> box under the matrix and fix any issues.</div><div><b class="step">4. Export</b>Click <b>Export CSV</b> to save the matrix for Excel.</div></div>
+  <div class="callout"><span class="t">Important</span><p>Nothing is saved. Switching to another tool, refreshing or closing the page clears what you entered, so <b>export your result before you leave</b> and keep your data in Excel or SharePoint.</p></div>
+</section>
+<section class="g-sec" id="what-you-need">
+  <h2>What you need</h2>
+  <table><thead><tr><th>Column</th><th>Needed?</th><th>What to put in it</th></tr></thead><tbody><tr><td><code>task</code></td><td>Yes</td><td>The task or deliverable.</td></tr><tr><td><code>group</code></td><td>No</td><td>Phase or area; tasks are grouped under it.</td></tr><tr><td><code>one column per role</code></td><td>Yes</td><td>Column name = role (e.g. PM, Engineering). Cell = <code>R</code>, <code>A</code>, <code>C</code>, <code>I</code>, several separated by spaces (<code>A R</code>), or blank.</td></tr></tbody></table><pre>task,group,PM,Engineering,Design,QA
+Define Scope,Planning,R,C,C,I
+Approve Budget,Planning,A,I,,</pre>
+</section>
+<section class="g-sec" id="screen">
+  <h2>The screen at a glance</h2>
+  <img class="shot" src="guide/tour.png" alt="The RACI Matrix screen with numbered callouts" loading="lazy">
+  <table style="margin-top:16px"><thead><tr><th>#</th><th>What it is</th><th>What it does</th></tr></thead><tbody><tr><td class="num"><span>1</span></td><td><b>CSV data</b></td><td>Your tasks and roles. Starts with an example.</td></tr><tr><td class="num"><span>2</span></td><td><b>How to fill it in</b></td><td>A reminder of the columns and letters.</td></tr><tr><td class="num"><span>3</span></td><td><b>Render</b></td><td>Builds the matrix from the data box.</td></tr><tr><td class="num"><span>4</span></td><td><b>CSV template</b></td><td>Downloads an example CSV to fill in with Excel.</td></tr><tr><td class="num"><span>5</span></td><td><b>Matrix</b></td><td>Tasks down the side, roles across the top, grouped by phase.</td></tr><tr><td class="num"><span>6</span></td><td><b>Export CSV</b></td><td>Saves the matrix as a CSV file.</td></tr><tr><td class="num"><span>7</span></td><td><b>Light / dark</b></td><td>Switches the page between dark and light.</td></tr></tbody></table>
+</section>
+<section class="g-sec" id="steps">
+  <h2>Step by step</h2>
+  <h3 id="step-1"><span class="n">1</span>Add tasks and roles</h3>
+  <div class="g-step"><img class="shot" src="guide/data.png" alt="The CSV data box and the column reminder" loading="lazy"><div><ol><li>First column <b>task</b>; optional <b>group</b>; then one column per role.</li><li>In each cell put R, A, C or I, or leave it blank. For two letters, separate them with a space.</li><li>Click <b>Render</b>.</li></ol></div></div>
+  <h3 id="step-2"><span class="n">2</span>Check the matrix</h3>
+  <div class="g-step"><img class="shot" src="guide/check.png" alt="The Validation box under the matrix" loading="lazy"><div><ol><li>Under the matrix, <b>Validation</b> lists problems: <span style="color:var(--rose)">✗ errors</span> (no Responsible, more than one Accountable) and ⚠ warnings (no Accountable, more than one Responsible, a role with nothing assigned).</li><li>Fix the data and click <b>Render</b> again until it shows <b>✓ No issues found</b>.</li></ol></div></div>
+  <h3 id="step-3"><span class="n">3</span>Save it</h3>
+  <ol><li>Click <b>Export CSV</b> to download the matrix and open it in Excel.</li><li>For a picture, use your computer's screenshot tool (<kbd>Win</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>).</li></ol>
+</section>
+<section class="g-sec g-ts" id="troubleshooting">
+  <h2>Troubleshooting</h2>
+  <h3><span class="n">1</span>The chart is empty or a red message appears under the data box</h3>
+  <p class="cause"><b>Cause:</b> The header row is missing or misspelled, or a row has the wrong number of commas.</p>
+  <ol><li>Check the first row has the column names exactly as listed in <a href="#what-you-need">What you need</a>.</li><li>Values cannot contain commas: write <code>1200000</code>, not <code>1,200,000</code>, and avoid commas in names.</li><li>Click <b>CSV template</b> and compare your file with it.</li></ol>
+  <h3><span class="n">2</span>My data disappeared</h3>
+  <p class="cause"><b>Cause:</b> Nothing is stored: switching tools, refreshing or closing the page clears it.</p>
+  <ol><li>Keep your data in Excel or a CSV file and paste it in each time.</li><li>Export the result before leaving the tool.</li></ol>
+  <h3><span class="n">3</span>A letter shows up wrong or not at all</h3>
+  <p class="cause"><b>Cause:</b> Only R, A, C and I are recognized.</p>
+  <ol><li>Use capital letters R, A, C, I.</li><li>Separate two letters with a space, not a comma: <code>A R</code>.</li></ol>
+  <div class="callout note"><span class="t">Note</span><p>Still stuck? Press <kbd>F12</kbd>, open <b>Console</b>, and copy any red messages into an email to the tool owner along with your data (or a sample of it).</p></div>
+</section>
+<section class="g-sec" id="reference">
+  <h2>Reference</h2>
+  <table><thead><tr><th>Letter</th><th>Meaning</th><th>Rule checked</th></tr></thead><tbody><tr><td><b>R</b></td><td>Responsible: does the work</td><td>At least one per task (one is best)</td></tr><tr><td><b>A</b></td><td>Accountable: signs off</td><td>Exactly one per task</td></tr><tr><td><b>C</b></td><td>Consulted: asked for input</td><td>–</td></tr><tr><td><b>I</b></td><td>Informed: kept up to date</td><td>–</td></tr></tbody></table>
+  <details class="g-more"><summary>For whoever maintains this tool</summary>
+    <p>The tool is the single page <code>tools/raci_matrix/index.html</code>. Its look comes from the shared files in <code>hub/</code> (<code>theme.css</code>, <code>tool.css</code>). See <code>MAINTAINING.md</code> at the top of the project for how to change it. This guide is <code>tools/raci_matrix/guide.html</code>; its pictures are in <code>tools/raci_matrix/guide/</code> and can be retaken with <code>python hub/guide-screenshots.py raci_matrix</code>.</p>
+  </details>
+</section>
+
+<p class="g-foot">Tools Hub · RACI Matrix guide · Nothing you enter in the tools is stored.</p>
+</div>
+</body>
+</html>

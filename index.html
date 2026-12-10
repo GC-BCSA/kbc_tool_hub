@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tools Hub</title>
+<!--
+  Tools Hub: the page everyone opens.
+  To add/remove/rename tools or links, edit tools.js (not this file).
+  See README.md and MAINTAINING.md.
+-->
+<link rel="icon" type="image/png" href="hub/img/favicon.png" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/png" href="hub/img/favicon-white.png" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="hub/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="hub/theme.css">   <!-- shared colors, fonts, buttons (also used by every tool) -->
+<link rel="stylesheet" href="hub/hub.css">     <!-- hub page layout -->
+<script src="tools.js"></script>
+<script src="hub/hub.js"></script>
+</head>
+<body>
+
+<div class="scene" aria-hidden="true"></div>
+
+<div class="shell">
+
+  <!-- ── TOP BAR ──────────────────────────────────────────────────── -->
+  <header class="topbar">
+    <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="Menu"></button>
+    <a class="brand" href="#/">
+      <span class="brand-logo"><img class="logo-for-light" src="hub/img/kbc-logo.png" alt="KBC energy solutions"><img class="logo-for-dark" src="hub/img/kbc-logo-white.png" alt="KBC energy solutions"></span>
+      <span><span id="brandTitle">Tools Hub</span> <small>· maps, charts &amp; plans</small></span>
+    </a>
+    <div class="search">
+      <span id="searchIcon"></span>
+      <input id="search" type="search" placeholder="Search tools and links…" autocomplete="off" aria-label="Search tools and links">
+      <kbd>/</kbd>
+    </div>
+    <div class="top-actions">
+      <span class="pill status-pill"><i class="live"></i><span id="statusText"></span></span>
+      <a class="pill" id="repoBtn" target="_blank" rel="noopener" hidden></a>
+      <button class="icon-btn" id="themeBtn" type="button"></button>
+    </div>
+  </header>
+
+  <div class="workspace">
+
+    <!-- ── SIDEBAR (filled from tools.js) ─────────────────────────── -->
+    <aside class="panel glass" id="panel">
+      <nav class="nav" id="nav" aria-label="Tools"></nav>
+      <div class="panel-foot">
+        <span class="foot-text" id="footOwner"></span>
+        <button class="icon-btn collapse-btn" id="collapseBtn" type="button" title="Collapse / expand sidebar"></button>
+      </div>
+    </aside>
+
+    <main class="viewport">
+
+      <!-- ── HOME ─────────────────────────────────────────────────── -->
+      <section class="view" id="homeView">
+        <div class="home">
+
+          <div class="hero">
+            <div class="hero-copy">
+              <span class="dot-label" id="homeTitle">Tools Hub</span>
+              <h1>Maps, charts and project tools, <em>right in your browser.</em></h1>
+              <p class="lead">Pick a tool to open it here. No login, nothing to install, and nothing to maintain on a server.</p>
+            </div>
+            <div class="how-card glass">
+              <h3>How it works</h3>
+              <ol class="how">
+                <li><b>1</b><span><b>Pick a tool</b> from the list or the cards below.</span></li>
+                <li><b>2</b><span><b>Paste your data</b> as CSV, or download the template to start.</span></li>
+                <li><b>3</b><span><b>Export</b> a PNG or CSV before you leave. Nothing is saved.</span></li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="search-count" id="searchCount"></div>
+
+          <div id="toolSections"></div>
+
+          <section id="linksSection">
+            <div class="section-head"><h2>Helpful links</h2></div>
+            <div id="linkGroups"></div>
+          </section>
+
+          <div class="empty" id="emptyMsg"><h3>Nothing matches</h3><p>Try a different word, or press Esc to clear the search.</p></div>
+
+        </div>
+      </section>
+
+      <!-- ── TOOL VIEW ────────────────────────────────────────────── -->
+      <section class="view" id="toolView">
+        <div class="tool-head">
+          <div>
+            <span class="dot-label" id="tbSub"></span>
+            <h2 id="tbTitle"></h2>
+          </div>
+          <div class="tool-actions">
+            <a class="pill" id="tbHelp" target="_blank" rel="noopener" title="How to use this tool"></a>
+            <button class="pill" id="tbReload" type="button" title="Start this tool fresh"></button>
+            <a class="btn light" id="tbNewTab" target="_blank" rel="noopener" title="Open this tool on its own in a new tab"></a>
+          </div>
+        </div>
+        <div class="stage" id="frames"></div>
+      </section>
+
+    </main>
+  </div>
+</div>
+</body>
+</html>

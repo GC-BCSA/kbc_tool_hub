@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Waterfall Chart: how to use it</title>
+<link rel="icon" type="image/png" href="../../hub/img/favicon.png" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/png" href="../../hub/img/favicon-white.png" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="../../hub/theme.css">
+<link rel="stylesheet" href="../../hub/guide.css">
+<script src="../../hub/tool.js"></script>
+<!--
+  VISUAL GUIDE for Waterfall Chart. Opened by the tool's Help button.
+  Edit the text here directly. Pictures are in guide/ and can be retaken with
+  hub/guide-screenshots.py after the tool's look changes.
+-->
+</head>
+<body>
+<div class="scene"></div>
+<div class="g-wrap">
+
+<div class="g-top">
+  <span class="tool-logo"><img class="logo-for-light" src="../../hub/img/kbc-logo.png" alt="KBC"><img class="logo-for-dark" src="../../hub/img/kbc-logo-white.png" alt="KBC"></span>
+  <span class="crumb">Tools Hub · <b>Waterfall Chart</b> guide</span>
+  <span class="spacer"></span>
+  <a class="btn primary" href="index.html">Open the tool</a>
+  <button class="icon-btn" type="button" data-kbc-theme-toggle></button>
+</div>
+
+<header class="g-hero">
+  <h1>Waterfall Chart</h1>
+  <p class="tagline">Show how a starting amount rises and falls to a final total.</p>
+  <img class="shot" src="guide/hero.png" alt="A waterfall chart from a starting budget, through gains and losses, to a final total" loading="lazy">
+  <p class="caption">The example: a budget moving through the quarter.</p>
+  <p class="intro">Each row is a step. Gains go up in green, losses down in red, and totals or subtotals are drawn as full bars from zero. Add axis titles, tilt the labels, restyle text and export.</p>
+</header>
+<section class="g-sec" id="contents">
+  <h2>Contents</h2>
+  <table class="g-contents"><tbody><tr><td><a href="#quick-start">Quick start</a></td><td>From data to picture in four steps</td></tr><tr><td><a href="#what-you-need">What you need</a></td><td>The columns your CSV needs</td></tr><tr><td><a href="#screen">The screen at a glance</a></td><td>Every button, numbered</td></tr><tr><td><a href="#steps">Step by step</a></td><td>Data, options, axis labels, text, export</td></tr><tr><td><a href="#troubleshooting">Troubleshooting</a></td><td>Fixes for common problems</td></tr><tr><td><a href="#reference">Reference</a></td><td>Limits and details</td></tr></tbody></table>
+</section>
+<section class="g-sec" id="quick-start">
+  <h2>Quick start</h2>
+  <div class="g-quick"><div><b class="step">1. Get your data</b>Fill in the <b>CSV template</b> in Excel, or edit the example in the <b>CSV data</b> box.</div><div><b class="step">2. Paste and render</b>Paste your rows into <b>CSV data</b> and click <b>Render</b>.</div><div><b class="step">3. Adjust</b>Change the options in the left panel. Click any text in the chart to restyle it.</div><div><b class="step">4. Export</b>Click <b>Export PNG</b>, pick a shape and background, and download.</div></div>
+  <div class="callout"><span class="t">Important</span><p>Nothing is saved. Switching to another tool, refreshing or closing the page clears what you entered, so <b>export your result before you leave</b> and keep your data in Excel or SharePoint.</p></div>
+</section>
+<section class="g-sec" id="what-you-need">
+  <h2>What you need</h2>
+  <table><thead><tr><th>Column</th><th>Needed?</th><th>What to put in it</th></tr></thead><tbody><tr><td><code>label</code></td><td>Yes</td><td>The name under the bar.</td></tr><tr><td><code>value</code></td><td>Yes*</td><td>The change: positive for gains, negative for losses. For a <code>total</code> it is the starting balance; leave it blank on a later total/subtotal to show the running total.</td></tr><tr><td><code>type</code></td><td>Yes</td><td><code>positive</code>, <code>negative</code>, <code>total</code> or <code>subtotal</code>.</td></tr></tbody></table><pre>label,value,type
+Starting Budget,1000000,total
+New Contracts,350000,positive
+Lost Accounts,-120000,negative
+Q2 Subtotal,,subtotal
+Final Total,,total</pre>
+</section>
+<section class="g-sec" id="screen">
+  <h2>The screen at a glance</h2>
+  <img class="shot" src="guide/tour.png" alt="The Waterfall Chart screen with numbered callouts" loading="lazy">
+  <table style="margin-top:16px"><thead><tr><th>#</th><th>What it is</th><th>What it does</th></tr></thead><tbody><tr><td class="num"><span>1</span></td><td><b>CSV data</b></td><td>Paste or type your data here. It starts with a working example.</td></tr><tr><td class="num"><span>2</span></td><td><b>Options</b></td><td>Number format, connector lines, value labels, axis titles and label angle.</td></tr><tr><td class="num"><span>3</span></td><td><b>Render</b></td><td>Draws the chart from the data box (also in the top bar).</td></tr><tr><td class="num"><span>4</span></td><td><b>CSV template</b></td><td>Downloads an example CSV file to fill in with Excel.</td></tr><tr><td class="num"><span>5</span></td><td><b>Chart</b></td><td>Your chart. Scroll to zoom, drag to pan. Click any text to style it.</td></tr><tr><td class="num"><span>6</span></td><td><b>Reset view</b></td><td>Undoes zooming and panning.</td></tr><tr><td class="num"><span>7</span></td><td><b>Export PNG</b></td><td>Opens the export window: aspect ratio, background, position.</td></tr><tr><td class="num"><span>8</span></td><td><b>Light / dark</b></td><td>Switches the page between dark and light. The chart itself stays dark.</td></tr><tr><td class="num"><span>9</span></td><td><b>Status</b></td><td>A short summary of what was drawn (counts and range).</td></tr></tbody></table>
+</section>
+<section class="g-sec" id="steps">
+  <h2>Step by step</h2>
+  <h3 id="step-1"><span class="n">1</span>Add your steps</h3>
+  <div class="g-step"><img class="shot" src="guide/data.png" alt="The CSV data box with the example steps" loading="lazy"><div><ol><li>Start with a <code>total</code> row holding the opening amount.</li><li>Add a row per change; losses are negative numbers.</li><li>Add <code>subtotal</code> or <code>total</code> rows with a blank value wherever you want the running total shown.</li><li>Click <b>Render</b>.</li></ol></div></div>
+  <h3 id="step-2"><span class="n">2</span>Choose how numbers look</h3>
+  <div class="g-step"><img class="shot" src="guide/options.png" alt="Number format, connector and value label options" loading="lazy"><div><ol><li><b>Number format:</b> Integer, 2 decimals, Dollar, Dollar with cents, or SI (1.2M).</li><li><b>Connector lines:</b> dotted lines joining the bars (<b>Show</b>/<b>Hide</b>).</li><li><b>Value labels:</b> <b>Value + Running Total</b>, <b>Value Only</b> or <b>None</b>.</li></ol></div></div>
+  <h3 id="step-3"><span class="n">3</span>Label the axes</h3>
+  <div class="g-step"><img class="shot" src="guide/axis.png" alt="X and Y axis titles and label angle" loading="lazy"><div><ol><li><b>X axis title</b> (under the bars) and <b>Y axis title</b> (beside the values): type a title or leave blank.</li><li><b>X axis label angle:</b> 0° (flat) to −90° (vertical). Use flat for short labels, tilted for long ones.</li></ol></div></div>
+  <h3 id="step-4"><span class="n">4</span>Style any text</h3>
+  <div class="g-step"><img class="shot" src="guide/textstyle.png" alt="The Text style window: font, size, color, bold, italic, underline" loading="lazy"><div><ol>
+<li><b>Click any text</b> in the chart: a label, an axis value or a title. It glows and the <b>Text style</b> window opens beside it.</li>
+<li>Pick a <b>Font</b> (12 choices, including Times New Roman, Arial and Courier New), a <b>Size</b> and a <b>Color</b>, and toggle <b>B</b>old, <i>I</i>talic or <u>U</u>nderline. Changes show straight away.</li>
+<li><b>Reset</b> undoes changes to that one piece of text.</li>
+<li><b>Apply to all text</b> gives every piece of text in the chart the style shown; <b>Reset all</b> undoes every text change.</li>
+<li>Styling is included in <b>Export PNG</b>. It stays while the page is open and clears when you close or reload it.</li>
+</ol></div></div>
+  <h3 id="step-5"><span class="n">5</span>Export a PNG</h3>
+  <div class="g-step"><img class="shot" src="guide/export.png" alt="The Export PNG window with aspect ratios, background and a preview" loading="lazy"><div><ol>
+<li>Click <b>Export PNG</b> (top right). A preview window opens with the chart exactly as it looks on screen, including any zoom.</li>
+<li><b>Aspect ratio:</b> pick <b>1:1</b>, <b>2:3</b>, <b>3:2</b>, <b>4:5</b>, <b>5:4</b> or <b>16:9</b> (slides). The size in pixels is shown top right; the short side is always 2000 px.</li>
+<li><b>Background:</b> <b>Solid</b> or <b>Transparent</b> (for placing on a colored slide). The checkerboard shows what will be see-through.</li>
+<li><b>Drag</b> the chart in the preview to move it within the image. <b>Center</b> puts it back in the middle.</li>
+<li>Click <b>Download PNG</b>. <b>Cancel</b>, <kbd>Esc</kbd> or clicking outside the window closes it.</li>
+</ol></div></div>
+</section>
+<section class="g-sec g-ts" id="troubleshooting">
+  <h2>Troubleshooting</h2>
+  <h3><span class="n">1</span>The chart is empty or a red message appears under the data box</h3>
+  <p class="cause"><b>Cause:</b> The header row is missing or misspelled, or a row has the wrong number of commas.</p>
+  <ol><li>Check the first row has the column names exactly as listed in <a href="#what-you-need">What you need</a>.</li><li>Values cannot contain commas: write <code>1200000</code>, not <code>1,200,000</code>, and avoid commas in names.</li><li>Click <b>CSV template</b> and compare your file with it.</li></ol>
+  <h3><span class="n">2</span>My data disappeared</h3>
+  <p class="cause"><b>Cause:</b> Nothing is stored: switching tools, refreshing or closing the page clears it.</p>
+  <ol><li>Keep your data in Excel or a CSV file and paste it in each time.</li><li>Export the result before leaving the tool.</li></ol>
+  <h3><span class="n">3</span>The final total is wrong</h3>
+  <p class="cause"><b>Cause:</b> A <code>total</code> row has a value, which resets the running total to that value.</p>
+  <ol><li>Leave the value blank on totals and subtotals that should show the running total.</li><li>Only the first total (the opening balance) needs a value.</li></ol>
+  <h3><span class="n">4</span>Category labels overlap</h3>
+  <p class="cause"><b>Cause:</b> Long labels on a narrow chart.</p>
+  <ol><li>Set <b>X axis label angle</b> to −45° or −90°.</li><li>Shorten the labels in your data.</li></ol>
+  <h3><span class="n">5</span>Export PNG does nothing</h3>
+  <p class="cause"><b>Cause:</b> The browser blocked the download, or the export window is open behind something.</p>
+  <ol><li>Look for a blocked-download icon in the address bar and allow downloads for this page.</li><li>If the hub is open inside SharePoint or Teams, click <b>New tab</b> in the hub (top right) and export from there.</li></ol>
+  <div class="callout note"><span class="t">Note</span><p>Still stuck? Press <kbd>F12</kbd>, open <b>Console</b>, and copy any red messages into an email to the tool owner along with your data (or a sample of it).</p></div>
+</section>
+<section class="g-sec" id="reference">
+  <h2>Reference</h2>
+  <ul><li>Colors: green for gains, red for losses, blue for totals, orange for subtotals.</li><li>The CSV reader splits on commas only, so labels cannot contain commas.</li></ul>
+  <details class="g-more"><summary>For whoever maintains this tool</summary>
+    <p>The tool is the single page <code>tools/waterfall/index.html</code>. Its look comes from the shared files in <code>hub/</code> (<code>theme.css</code>, <code>tool.css</code>), <code>export.js</code> (Export PNG) and <code>textstyle.js</code> (click-to-style text). See <code>MAINTAINING.md</code> at the top of the project for how to change it. This guide is <code>tools/waterfall/guide.html</code>; its pictures are in <code>tools/waterfall/guide/</code> and can be retaken with <code>python hub/guide-screenshots.py waterfall</code>.</p>
+  </details>
+</section>
+
+<p class="g-foot">Tools Hub · Waterfall Chart guide · Nothing you enter in the tools is stored.</p>
+</div>
+</body>
+</html>

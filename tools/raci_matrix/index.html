@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RACI Matrix Builder</title>
+<link rel="icon" type="image/png" href="../../hub/img/favicon.png" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/png" href="../../hub/img/favicon-white.png" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="../../hub/theme.css">  <!-- shared colors, fonts, buttons, inputs -->
+<link rel="stylesheet" href="../../hub/tool.css">   <!-- shared tool layout -->
+<script src="../../hub/tool.js"></script>            <!-- light/dark mode, hub embedding -->
+<style>
+/* Styles used only by this tool. The shared look is in hub/theme.css and hub/tool.css. */
+.legend { display: flex; gap: 18px; margin-bottom: 18px; flex-wrap: wrap; }
+.leg { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-2); }
+.raci-table th { text-align: center; }
+.raci-table th.task-th, .raci-table th.group-th { text-align: left; min-width: 220px; }
+.raci-table td { text-align: center; min-width: 64px; }
+.raci-table td.task-cell { text-align: left; font-weight: 500; white-space: nowrap; }
+.raci-table td.group-cell { background: rgb(var(--fg) / .05); font-size: 12.5px; font-weight: 500; color: var(--accent-hi); text-align: left; padding: 7px 14px; }
+.badge { display: inline-grid; place-items: center; width: 28px; height: 28px; margin: 0 2px; border-radius: 50%; font-weight: 600; font-size: 12.5px; }
+.badge-R { background: var(--accent-soft); color: var(--accent-hi); box-shadow: inset 0 0 0 1px rgb(var(--accent-rgb) / .5); }
+.badge-A { background: rgb(255 143 132 / .16); color: var(--rose); box-shadow: inset 0 0 0 1px rgb(255 143 132 / .45); }
+.badge-C { background: rgb(147 224 176 / .16); color: var(--sage); box-shadow: inset 0 0 0 1px rgb(147 224 176 / .45); }
+.badge-I { background: rgb(var(--fg) / .08); color: var(--text-2); box-shadow: inset 0 0 0 1px var(--line); }
+.validation-panel { margin-top: 22px; padding: 18px; border-radius: var(--r-lg); background: rgb(var(--fg) / .05); border: 1px solid var(--line-2); }
+.val-issue { font-size: 13px; padding: 7px 0; border-bottom: 1px solid var(--line-2); display: flex; gap: 10px; align-items: center; }
+.val-issue:last-child { border-bottom: 0; }
+.val-ok { color: var(--sage); } .val-warn { color: var(--amber); } .val-err { color: var(--rose); }
+</style>
+</head>
+<body>
+<header>
+  <div class="tool-brand" data-kbc-hide-embedded>
+    <span class="tool-logo"><img class="logo-for-light" src="../../hub/img/kbc-logo.png" alt="KBC"><img class="logo-for-dark" src="../../hub/img/kbc-logo-white.png" alt="KBC"></span>
+    <div class="logo">RACI Matrix<span>· Tools Hub</span></div>
+    <button class="icon-btn" type="button" data-kbc-theme-toggle></button>
+  </div>
+  <div class="header-actions">
+    <button class="hbtn primary" onclick="renderMatrix()">Render</button>
+    <button class="hbtn green" onclick="exportCSVOut()">Export CSV</button>
+  </div>
+</header>
+<div class="main">
+  <div class="sidebar">
+    <div class="sidebar-body">
+      <div class="label">CSV data</div>
+      <textarea id="csvInput" data-kbc-prefill rows="18" placeholder="task,group,PM,Engineering,Design,QA,Legal,Finance
+Define Scope,Planning,R,C,C,I,,
+Approve Budget,Planning,A,I,,,, R
+System Architecture,Design,C,R,A,C,,
+UI/UX Mockups,Design,C,C,R,C,,
+Backend Development,Build,I,R,,C,,
+Frontend Development,Build,I,R,C,C,,
+Unit Testing,QA,I,C,,R,,
+UAT Sign-off,QA,A,C,C,R,,
+Contract Review,Legal,A,,,,,R
+Financial Reporting,Finance,I,,,,,A R"></textarea>
+      <div class="err-msg" id="errMsg"></div>
+      <div class="info-note">
+        Columns: task, group (optional), then one column per role.<br>
+        Cell values: R, A, C, I (space-separated for multiples).<br>
+        <b>R</b>=Responsible &nbsp;<b>A</b>=Accountable<br>
+        <b>C</b>=Consulted &nbsp;&nbsp;&nbsp;<b>I</b>=Informed
+      </div>
+    </div>
+    <div class="sidebar-footer">
+      <button class="sbtn primary" onclick="renderMatrix()">Render</button>
+      <button class="sbtn" onclick="downloadTemplate()">CSV template</button>
+    </div>
+  </div>
+  <div class="content-area" id="contentArea">
+    <div class="empty-hint">Paste data, then click Render.</div>
+  </div>
+</div>
+<script>
+const TEMPLATE=`task,group,PM,Engineering,Design,QA,Legal,Finance
+Define Scope,Planning,R,C,C,I,,
+Approve Budget,Planning,A,I,,,, R
+System Architecture,Design,C,R,A,C,,
+UI/UX Mockups,Design,C,C,R,C,,
+Backend Development,Build,I,R,,C,,
+Frontend Development,Build,I,R,C,C,,
+Unit Testing,QA,I,C,,R,,
+UAT Sign-off,QA,A,C,C,R,,
+Contract Review,Legal,A,,,,,R
+Financial Reporting,Finance,I,,,,,A R`;
+
+function downloadTemplate(){ const b=new Blob([TEMPLATE],{type:'text/csv'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='raci_template.csv'; a.click(); }
+
+function parseCSV(text){
+  const lines=text.trim().split('\n').filter(l=>l.trim()&&!l.startsWith('#'));
+  if(!lines.length) throw new Error('No data');
+  const hdr=lines[0].split(',').map(h=>h.trim());
+  const lhdr=hdr.map(h=>h.toLowerCase());
+  const ti=lhdr.indexOf('task'), gi=lhdr.indexOf('group');
+  if(ti<0) throw new Error('CSV must have a "task" column');
+  const roleStart=Math.max(ti,gi>=0?gi:-1)+1;
+  const roles=hdr.slice(roleStart);
+  const rows=[];
+  for(let i=1;i<lines.length;i++){
+    const c=lines[i].split(',').map(x=>x.trim());
+    const task=c[ti]||''; if(!task) continue;
+    const group=gi>=0?(c[gi]||''):'';
+    const assignments={};
+    roles.forEach((r,ri)=>{ const v=(c[roleStart+ri]||'').toUpperCase().trim(); assignments[r]=v?v.split(/[\s/]+/).filter(x=>/^[RACI]$/.test(x)):[];});
+    rows.push({task,group,assignments});
+  }
+  return {rows,roles};
+}
+
+function renderMatrix(){
+  const errEl=document.getElementById('errMsg'); errEl.style.display='none';
+  try{
+    const {rows,roles}=parseCSV(document.getElementById('csvInput').value);
+    buildOutput(rows,roles);
+  }catch(e){ errEl.textContent=e.message; errEl.style.display='block'; }
+}
+
+function buildOutput(rows,roles){
+  const ca=document.getElementById('contentArea'); ca.innerHTML='';
+
+  // legend
+  const leg=document.createElement('div'); leg.className='legend';
+  [['R','Responsible','#21409A'],['A','Accountable','#c0392b'],['C','Consulted','#0F6636'],['I','Informed','#5A6A71']].forEach(([l,desc,col])=>{
+    const d=document.createElement('div'); d.className='leg';
+    const b=document.createElement('span'); b.className=`badge badge-${l}`; b.textContent=l; d.appendChild(b);
+    const t=document.createElement('span'); t.textContent=desc; d.appendChild(t); leg.appendChild(d);
+  });
+  ca.appendChild(leg);
+
+  // table
+  const tbl=document.createElement('table'); tbl.className='raci-table'; tbl.id='raciTable';
+  const thead=document.createElement('thead'); const tr=document.createElement('tr');
+  const thT=document.createElement('th'); thT.className='task-th'; thT.textContent='Task'; tr.appendChild(thT);
+  roles.forEach(r=>{ const th=document.createElement('th'); th.textContent=r.toUpperCase(); tr.appendChild(th); });
+  thead.appendChild(tr); tbl.appendChild(thead);
+
+  const tbody=document.createElement('tbody');
+  let lastGroup='';
+  rows.forEach(row=>{
+    if(row.group&&row.group!==lastGroup){
+      const gr=document.createElement('tr'); const td=document.createElement('td'); td.className='group-cell'; td.colSpan=1+roles.length; td.textContent=row.group; gr.appendChild(td); tbody.appendChild(gr); lastGroup=row.group;
+    }
+    const tr=document.createElement('tr');
+    const tdT=document.createElement('td'); tdT.className='task-cell'; tdT.textContent=row.task; tr.appendChild(tdT);
+    roles.forEach(r=>{
+      const td=document.createElement('td');
+      const vals=row.assignments[r]||[];
+      vals.forEach(v=>{ const b=document.createElement('span'); b.className=`badge badge-${v}`; b.textContent=v; td.appendChild(b); });
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+  tbl.appendChild(tbody); ca.appendChild(tbl);
+
+  // validation
+  const issues=validate(rows,roles);
+  const vp=document.createElement('div'); vp.className='validation-panel';
+  const vt=document.createElement('div'); vt.className='val-title'; vt.textContent='Validation'; vp.appendChild(vt);
+  if(!issues.length){
+    const ok=document.createElement('div'); ok.className='val-issue val-ok'; ok.textContent='✓ No issues found'; vp.appendChild(ok);
+  } else {
+    issues.forEach(iss=>{ const d=document.createElement('div'); d.className=`val-issue ${iss.level==='error'?'val-err':'val-warn'}`; d.textContent=(iss.level==='error'?'✗ ':'⚠ ')+iss.msg; vp.appendChild(d); });
+  }
+  ca.appendChild(vp);
+}
+
+function validate(rows,roles){
+  const issues=[];
+  rows.forEach(row=>{
+    const allVals=Object.values(row.assignments).flat();
+    const rCount=allVals.filter(v=>v==='R').length;
+    const aCount=allVals.filter(v=>v==='A').length;
+    if(rCount===0) issues.push({level:'error',msg:`"${row.task}" has no Responsible (R)`});
+    if(rCount>1) issues.push({level:'warn',msg:`"${row.task}" has ${rCount} Responsible — consider reducing to one`});
+    if(aCount===0) issues.push({level:'warn',msg:`"${row.task}" has no Accountable (A)`});
+    if(aCount>1) issues.push({level:'error',msg:`"${row.task}" has ${aCount} Accountable — only one allowed`});
+  });
+  // check for roles with nothing
+  roles.forEach(r=>{
+    const hasAny=rows.some(row=>(row.assignments[r]||[]).length>0);
+    if(!hasAny) issues.push({level:'warn',msg:`Role "${r}" has no assignments`});
+  });
+  return issues;
+}
+
+function exportCSVOut(){
+  try{
+    const {rows,roles}=parseCSV(document.getElementById('csvInput').value);
+    const hdr=['Task','Group',...roles].join(',');
+    const body=rows.map(r=>[r.task,r.group,...roles.map(rl=>(r.assignments[rl]||[]).join(' '))].join(',')).join('\n');
+    const b=new Blob([hdr+'\n'+body],{type:'text/csv'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=`raci_export_${Date.now()}.csv`; a.click();
+  }catch(e){ alert(e.message); }
+}
+
+window.addEventListener('load',renderMatrix);
+</script>
+</body>
+</html>

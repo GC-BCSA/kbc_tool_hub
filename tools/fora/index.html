@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FORA Guide</title>
+<link rel="icon" type="image/png" href="../../hub/img/favicon.png" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/png" href="../../hub/img/favicon-white.png" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="../../hub/theme.css">  <!-- shared colors, fonts, buttons, inputs -->
+<link rel="stylesheet" href="../../hub/tool.css">   <!-- shared tool layout -->
+<script src="../../hub/tool.js"></script>            <!-- light/dark mode, hub embedding -->
+<!--
+  FORA GUIDE: Financial and Other Risk Assessment instructions.
+  To update the guide, edit the text below. To update the template, replace
+  files/FORA_Template_Mar_2026.docx (and the file name in the download links
+  if the name changes). The filing-database links are in REGULATORS near the
+  bottom of this file.
+-->
+<style>
+/* Styles used only by this page. The shared look is in hub/theme.css and hub/tool.css. */
+.content-area { position: relative; padding: 30px 36px 48px; }
+.doc { max-width: 920px; }
+.doc h1 { font-weight: 300; font-size: 34px; letter-spacing: -.01em; line-height: 1.15; }
+.doc .lede { color: var(--text-2); font-size: 15.5px; line-height: 1.65; margin: 12px 0 0; max-width: 760px; }
+.doc section { padding-top: 34px; scroll-margin-top: 8px; }
+.doc h2 { font-weight: 400; font-size: 23px; margin-bottom: 12px; display: flex; align-items: center; gap: 12px; }
+.doc h2 .n { width: 30px; height: 30px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 13.5px; font-weight: 600; background: var(--accent-soft); color: var(--accent-hi); }
+.doc h3 { font-weight: 500; font-size: 15.5px; margin: 18px 0 6px; color: var(--text); }
+.doc p, .doc li { font-size: 14.5px; line-height: 1.65; color: var(--text-2); }
+.doc p { margin: 0 0 10px; }
+.doc ul, .doc ol { margin: 4px 0 12px; padding-left: 22px; }
+.doc li { margin: 3px 0; }
+.doc b, .doc strong { color: var(--text); font-weight: 500; }
+.doc a { color: var(--accent-hi); text-decoration: none; border-bottom: 1px solid rgb(var(--accent-rgb) / .35); }
+.doc a:hover { border-bottom-color: var(--accent-hi); }
+.doc code, .path { font-family: var(--mono); font-size: 12.5px; background: rgb(var(--fg) / .07); border: 1px solid var(--line-2); border-radius: 6px; padding: 1px 6px; word-break: break-all; color: var(--text); }
+
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.callout { margin: 14px 0; padding: 14px 18px; border-radius: var(--r-md); background: var(--accent-soft); border: 1px solid rgb(var(--accent-rgb) / .3); }
+.callout p:last-child { margin-bottom: 0; }
+.callout.warn { background: color-mix(in srgb, var(--amber) 12%, transparent); border-color: color-mix(in srgb, var(--amber) 40%, transparent); }
+
+/* Field-by-field guide */
+.field { margin: 12px 0; border: 1px solid var(--line); border-radius: var(--r-lg); background: rgb(var(--fg) / .03); overflow: hidden; }
+.field > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 14px; padding: 14px 18px; }
+.field > summary::-webkit-details-marker { display: none; }
+.field > summary .fname { font-weight: 500; font-size: 15px; color: var(--text); min-width: 210px; }
+.field > summary .fsum { color: var(--text-3); font-size: 13.5px; flex: 1; }
+.field > summary .chev { width: 16px; height: 16px; flex: none; transition: transform .2s; fill: none; stroke: currentColor; stroke-width: 2; color: var(--text-3); }
+.field[open] > summary .chev { transform: rotate(180deg); }
+.field[open] > summary { border-bottom: 1px solid var(--line-2); }
+.field .fbody { padding: 6px 18px 12px 18px; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 12px; }
+.chip { padding: 4px 12px; border-radius: 999px; font-size: 12.5px; background: rgb(var(--fg) / .06); border: 1px solid var(--line-2); color: var(--text-2); }
+.stages { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 8px 0 14px; }
+.stage-card { padding: 14px 16px; border-radius: var(--r-md); border: 1px solid var(--line); background: rgb(var(--fg) / .03); }
+.stage-card h4 { font-weight: 500; font-size: 14px; color: var(--accent-hi); margin-bottom: 6px; }
+.stage-card ul { padding-left: 18px; margin: 0; }
+.stage-card li { font-size: 13.5px; }
+
+.doc table { width: 100%; margin: 8px 0 14px; }
+.doc td, .doc th { white-space: normal !important; vertical-align: top !important; font-size: 13.5px; }
+.example { font-family: var(--mono); font-size: 12.5px; }
+
+/* Sidebar contents + downloads */
+.toc a { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 999px; color: var(--text-2); font-size: 13.5px; text-decoration: none; }
+.toc a:hover { background: rgb(var(--fg) / .06); color: var(--text); }
+.toc a.on { background: var(--accent-soft); color: var(--accent-hi); }
+.toc a .n { width: 20px; font-family: var(--mono); font-size: 11.5px; color: var(--text-3); }
+.flinks { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.flink { display: block; padding: 12px 14px; border-radius: var(--r-md); border: 1px solid var(--line-2); background: rgb(var(--fg) / .03); color: var(--text); text-decoration: none !important; border-bottom: 1px solid var(--line-2) !important; transition: border-color .2s, background .2s; }
+.flink:hover { border-color: rgb(var(--accent-rgb) / .5) !important; background: rgb(var(--fg) / .06); }
+.flink b { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 500; color: var(--text); }
+.flink b span { color: var(--text-3); font-weight: 400; }
+.flink p { font-size: 12.5px !important; line-height: 1.45 !important; color: var(--text-3) !important; margin: 4px 0 8px !important; }
+.flink .chips { margin: 0; gap: 4px; }
+.flink .chip { padding: 2px 8px; font-size: 11px; }
+.empty-note { color: var(--text-3); font-size: 13.5px; }
+.dl { display: flex; align-items: center; gap: 12px; padding: 10px 12px; margin: 6px 0; border-radius: var(--r-md); border: 1px solid var(--line-2); background: rgb(var(--fg) / .03); text-decoration: none; color: var(--text); transition: border-color .2s, background .2s; }
+.dl:hover { border-color: rgb(var(--accent-rgb) / .5); background: rgb(var(--fg) / .06); }
+.dl .ext { flex: none; width: 42px; height: 26px; border-radius: 6px; display: grid; place-items: center; font: 600 10.5px var(--mono); letter-spacing: .04em; }
+.dl .ext.docx { background: #2b579a; color: #fff; }
+.dl .t { font-size: 13px; line-height: 1.3; }
+.dl .t small { display: block; color: var(--text-3); font-size: 11.5px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="tool-brand" data-kbc-hide-embedded>
+    <span class="tool-logo"><img class="logo-for-light" src="../../hub/img/kbc-logo.png" alt="KBC"><img class="logo-for-dark" src="../../hub/img/kbc-logo-white.png" alt="KBC"></span>
+    <div class="logo">FORA Guide<span>· Tools Hub</span></div>
+    <button class="icon-btn" type="button" data-kbc-theme-toggle></button>
+  </div>
+  <div class="header-actions">
+    <a class="hbtn primary" href="files/FORA_Template_Mar_2026.docx" download="FORA Template (Mar 2026).docx">Download template (.docx)</a>
+  </div>
+</header>
+
+<div class="main">
+  <div class="sidebar">
+    <div class="sidebar-body">
+      <div class="label">Contents</div>
+      <nav class="toc" id="toc">
+        <a href="#purpose"><span class="n">01</span>Purpose</a>
+        <a href="#procedure"><span class="n">02</span>Procedure</a>
+        <a href="#fields"><span class="n">03</span>Filling in the template</a>
+        <a href="#business"><span class="n">04</span>Assessing business status</a>
+        <a href="#foreign"><span class="n">05</span>Foreign influence</a>
+        <a href="#demographics"><span class="n">06</span>Demographics (LOW)</a>
+        <a href="#sources"><span class="n">07</span>Sources &amp; tools</a>
+        <a href="#wording"><span class="n">08</span>What to say</a>
+        <a href="#refreshers"><span class="n">09</span>Financial refreshers</a>
+        <a href="#filings"><span class="n">10</span>Filing databases by country</a>
+      </nav>
+
+      <div class="label" style="margin-top:22px">Template</div>
+      <a class="dl" href="files/FORA_Template_Mar_2026.docx" download="FORA Template (Mar 2026).docx">
+        <span class="ext docx">DOCX</span><span class="t">FORA template<small>March 2026: start every FORA from this</small></span></a>
+
+    </div>
+  </div>
+
+  <div class="content-area" id="content">
+    <article class="doc">
+      <h1>Financial and Other Risk Assessment (FORA)</h1>
+      <p class="lede">A quick, one-to-two-page review of each potential awardee's ownership, business viability and other risks (lawsuits, regulatory problems, business continuity), so that DOE knows about any issues <b>before a selection is made</b>.</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="files/FORA_Template_Mar_2026.docx" download="FORA Template (Mar 2026).docx">Download template (.docx)</a>
+        <a class="btn" href="#fields">Jump to the field-by-field guide</a>
+      </div>
+
+      <!-- 1 ─────────────────────────────────────────── -->
+      <section id="purpose">
+        <h2><span class="n">1</span>Purpose</h2>
+        <p>The FORA identifies potential risks, concerns or troubling issues related to potential awardees so that DOE is aware of them before selection. Because the issues vary so much, the investigation can be wide-reaching, but it is also limited by the time available.</p>
+        <ul>
+          <li>Reviews are <b>cursory and time-constrained</b> (quick turnarounds, high volume). They use online, publicly available sources, with extra research only where numbers look irregular or something raises a qualitative concern.</li>
+          <li>The FORA is <b>not an expert review</b> of any one part of a company. It is a simple, consumer-level look at the hurdles an applicant may face in carrying out its project.</li>
+          <li>Every applicant needs a different level of attention. A state agency doesn't need the financial deep-dive a start-up or blue-chip company does; for those, focus on the qualitative risks and public concerns instead.</li>
+        </ul>
+      </section>
+
+      <!-- 2 ─────────────────────────────────────────── -->
+      <section id="procedure">
+        <h2><span class="n">2</span>Procedure</h2>
+        <ol>
+          <li><b>Download the template</b> (March 2026) and fill in the FOA number (<code>DE-FOA-000XXX</code>) and the Area of Interest (<code>AOI X</code>) on the cover.</li>
+          <li><b>List applicants in selection rank order</b> by area of interest. The assessment is generally completed for the <b>selected applicants + 2</b>.</li>
+          <li><b>Fill in one table per applicant</b> using the field-by-field guide below.</li>
+          <li><b>Keep a record of every link</b> where you found information, in case follow-up is needed. Add source links into the document where MESC may want to dig deeper.</li>
+          <li>If anything looks unclear or suspicious, <b>dig deeper</b> into that issue before moving on.</li>
+        </ol>
+      </section>
+
+      <!-- 3 ─────────────────────────────────────────── -->
+      <section id="fields">
+        <h2><span class="n">3</span>Filling in the template</h2>
+        <p>The March 2026 template has one table per applicant with these rows. Click a row to see what goes in it and where to look.</p>
+
+        <details class="field"><summary><span class="fname">Selection Rank</span><span class="fsum">Rank assigned by the selection committee</span><svg class="chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></summary>
+          <div class="fbody"><p>The applicant's selection rank.</p></div></details>
+
+        <details class="field"><summary><span class="fname">Control Number</span><span class="fsum">Assigned control number (XXXX-XXXX)</span><svg class="chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></summary>
+          <div class="fbody"><p>The applicant's control number, in the format <code>XXXX-XXXX</code>.</p></div></details>
+
+        <details class="field"><summary><span class="fname">Applicant</span><span class="fsum">Name of the applicant</span><svg class="chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></summary>
+          <div class="fbody"><p>The applicant's name.</p></div></details>
+
+        <details class="field"><summary><span class="fname">Location</span><span class="fsum">Applicant's administrative location</span><svg class="chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></summary>
+          <div class="fbody">
+            <p>Needed to make sure you are researching the right company when several have similar names.</p>
+            <ul>
+              <li>Found in the <b>Data Capture</b> (in the Applications folder) under <i>Admin POC Address, City, State, Zip Code</i>.</li>
+              <li>Cross-check with the <b>SF-424</b> if the address doesn't match your research.</li>
+            </ul>
+          </div></details>
+
+        <details class="field"><summary><span class="fname">Business Status</span><span class="fsum">A shallow dive into the company's health</span><svg class="chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></summary>
+          <div class="fbody">
+            <h3>Questions to ask</h3>
+            <ul>
+              <li>Is the applicant a going concern? Are there potential financial issues?</li>
+              <li>Is private investment or venture capital involved? Is there foreign funding?</li>
+              <li>Does the applicant have a history of success? When was it founded?</li>
+              <li>Does it look like the business was founded just for this funding opportunity?</li>
+            </ul>
+            <h3>Where to look</h3>
+            <ul>
+              <li><a href="https://www.sec.gov/edgar/searchedgar/companysearch" target="_blank" rel="noopener">SEC EDGAR</a>: for public companies, review the latest 10-K, 10-Q and 8-K. Private companies may still have filings for stock offerings, venture-capital rounds or foreign-entity declarations. Some companies have no SEC filings at all, so look elsewhere.</li>
+              <li><a href="https://www.google.com/finance/" target="_blank" rel="noopener">Google Finance</a> or <a href="https://finance.yahoo.com/" target="_blank" rel="noopener">Yahoo Finance</a>: easy-to-read income statements for publicly traded companies.</li>
+              <li><b>Company website</b>: basic history, press releases and news, listed investors and partners.</li>
+              <li><b>Searches</b>: "<i>Applicant</i> news" (recent activity?), "<i>Applicant</i> venture capital / investment" (news sites, CrunchBase, PitchBook), "<i>Applicant</i> finances / profits / bonds / financing / loans".</li>
+            </ul>
+            <p>See <a href="#business">Assessing business status</a> for the indicators and lifecycle stages to use.</p>
+          </div></details>
+
+        <details class="field"><summary><span class="fname">Ownership</span><span class="fsum">Summary of the ownership structure</span><svg class="chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></summary>
+          <div class="fbody">
+            <p>Who owns the applicant? For example:</p>
+            <ul>
+              <li><b>Publicly traded</b>: include the stock exchange and ticker symbol.</li>
+              <li><b>Privately held</b>: who owns it? (Not always possible to find.)</li>
+              <li><b>Subsidiary</b>: who is the parent company?</li>
+              <li><b>Public institution</b> (e.g. a state university or community college), or another structure.</li>
+            </ul>
+            <h3>Things to consider</h3>
+            <ul>
+              <li><b>Market access</b>: is the company publicly or privately held?</li>
+              <li><b>Parent or child</b>: is it a subsidiary, holding company or stand-alone firm?</li>
+              <li><b>Single party or joint holding</b>: does it report to a single owner or to a group?</li>
+              <li><b>Business continuity</b>: does it have an established footprint? Was it founded after the FOA/NOFO was announced?</li>
+            </ul>
+          </div></details>
+
+        <details class="field"><summary><span class="fname">Potential Foreign Influence</span><span class="fsum">Foreign investors, owners, parents or key personnel</span><svg class="chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></summary>
+          <div class="fbody">
+            <ul>
+              <li>List any foreign investors, owners or parent companies found while researching business status and ownership.</li>
+              <li>Skim the <b>résumé document</b> in the applicant's folder for key personnel with foreign ties (e.g. degrees or work history in other countries).</li>
+              <li>Check the company website for key staff with foreign connections, Google the company, and follow up on any leads.</li>
+              <li><b>Emphasize</b> any influence from Countries of Particular Concern (see <a href="#foreign">Foreign influence</a>).</li>
+            </ul>
+          </div></details>
+
+        <details class="field"><summary><span class="fname">Sub-Recipients</span><span class="fsum">A shallow dive into the subs' finances and ties</span><svg class="chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></summary>
+          <div class="fbody">
+            <ul>
+              <li>Find subrecipients and contractors in the applicant's <b>Budget Justification</b> (usually tab <i>f. Contractual</i>).</li>
+              <li>Double-check the <b>LOW document</b> for entities that appear there but not on the Contractual tab.</li>
+              <li>Give each a quick Google for major red flags, obvious financial issues or foreign ties. Spend a bit more time on larger subrecipients.</li>
+            </ul>
+          </div></details>
+
+        <details class="field"><summary><span class="fname">Additional Notes</span><span class="fsum">Legal, regulatory or PR issues facing the applicant</span><svg class="chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></summary>
+          <div class="fbody">
+            <p>Anything that could be problematic or embarrassing to DOE. If something in Business Status or Ownership was unclear, point it out here.</p>
+            <h3>Items to consider</h3>
+            <ul>
+              <li>Past, ongoing or upcoming litigation (stick to roughly the last 10–15 years)</li>
+              <li>Planned or rumored layoffs</li>
+              <li>Labor-relations issues (if unionized, is the workforce striking?)</li>
+              <li>Health-code or OSHA violation history; EPA or other regulatory violations</li>
+              <li>Accusations of criminal activity by the company or key people (owners, board members, senior management)</li>
+              <li>Previous government funding, subsidies or tax breaks (DOE or other federal agencies), and any DOE connections that could look like impropriety</li>
+            </ul>
+            <h3>Suggested searches</h3>
+            <ul>
+              <li>"<i>Applicant</i> lawsuit / sued / settled / class action / defendant"</li>
+              <li>"<i>Applicant</i> OSHA / EPA / violation"</li>
+              <li>"<i>Applicant</i> grants / DOE / government funding / tax break"</li>
+            </ul>
+            <div class="callout"><p><b>Good Jobs First no longer needs to be checked.</b> It is covered in a different report, so focus on results from Google and other leads.</p></div>
+          </div></details>
+      </section>
+
+      <!-- 4 ─────────────────────────────────────────── -->
+      <section id="business">
+        <h2><span class="n">4</span>Assessing business status</h2>
+        <p>Business status is a brief overview of the applicant's financial health. Together with analyst opinions from major financial institutions, these indicators help judge whether the company can meet its debts and other obligations over the <b>next twelve months</b>.</p>
+        <h3>Fiscal health indicators</h3>
+        <div class="chips">
+          <span class="chip">Debt-to-equity ratio</span><span class="chip">Current ratio</span><span class="chip">Quick ratio (acid test)</span><span class="chip">Working capital</span><span class="chip">Operating cash flow</span><span class="chip">Free cash flow</span><span class="chip">Interest coverage</span><span class="chip">Net profit margin</span><span class="chip">Return on assets (ROA)</span><span class="chip">Return on equity (ROE)</span><span class="chip">AR turnover</span><span class="chip">Days sales outstanding (DSO)</span><span class="chip">Inventory turnover</span><span class="chip">Fixed asset turnover</span><span class="chip">Break-even point</span>
+        </div>
+        <div class="callout warn"><p><b>Don't lean on the stock price.</b> A single day's share price doesn't necessarily reflect a company's performance or health; exchanges are semi-independent markets. Use the SEC filings instead.</p></div>
+
+        <h3>Lifecycle stage</h3>
+        <p>Try to put each company in one of these stages. Not every company fits cleanly, but it gives a consistent baseline for comparing applicants.</p>
+        <div class="stages">
+          <div class="stage-card"><h4>Early stage</h4><ul>
+            <li><b>Pre-seed / bootstrapped</b>: initial self-funded development</li>
+            <li><b>Seed stage</b>: first formal funding round, early product development</li>
+            <li><b>Start-up</b>: actively developing product/market fit</li>
+            <li><b>Early growth</b>: product launched, seeking market expansion</li></ul></div>
+          <div class="stage-card"><h4>Growth market</h4><ul>
+            <li><b>Commercial scaling / scale-up</b>: rapid growth, proven model</li>
+            <li><b>Corporate growth</b>: established presence, rapid expansion</li>
+            <li><b>Unicorn</b>: private, valued at $1B+</li>
+            <li><b>Decacorn</b>: private, $10B+</li>
+            <li><b>Hectocorn</b>: private, $100B+</li></ul></div>
+          <div class="stage-card"><h4>Established</h4><ul>
+            <li><b>Mid-market</b>: between start-up and enterprise</li>
+            <li><b>Enterprise</b>: large, established corporation</li>
+            <li><b>Legacy</b>: long-established, often an industry pioneer</li>
+            <li><b>Blue chip</b>: large, nationally recognized, financially sound</li>
+            <li><b>Fortune 500</b>: top 500 US companies by revenue</li></ul></div>
+        </div>
+        <p>Lifestyle businesses, family businesses and micro-enterprises (fewer than about 10 employees) also exist but rarely seek government funding.</p>
+      </section>
+
+      <!-- 5 ─────────────────────────────────────────── -->
+      <section id="foreign">
+        <h2><span class="n">5</span>Foreign influence</h2>
+        <p>Foreign influence matters because of the optics of funding non-American firms, the potential for dark-money movement or misuse of benefits by bad actors, and because foreign parent companies may follow different legal standards and steer the applicant's decisions.</p>
+        <h3>Countries of Particular Concern</h3>
+        <p>From the US State Department's last published list (December 2023), look for connections to:</p>
+        <div class="chips">
+          <span class="chip">Burma (Myanmar)</span><span class="chip">China</span><span class="chip">Cuba</span><span class="chip">Eritrea</span><span class="chip">Iran</span><span class="chip">North Korea</span><span class="chip">Nicaragua</span><span class="chip">Pakistan</span><span class="chip">Russia</span><span class="chip">Saudi Arabia</span><span class="chip">Tajikistan</span><span class="chip">Turkmenistan</span>
+        </div>
+        <h3>Special Watch List</h3>
+        <div class="chips"><span class="chip">Algeria</span><span class="chip">Azerbaijan</span><span class="chip">Central African Republic</span><span class="chip">Comoros</span><span class="chip">Vietnam</span></div>
+        <div class="callout">
+          <p><b>What to record:</b> foreign ties of key personnel only need recording for Countries of Particular Concern and Special Watch List countries. Note <b>foreign ownership</b> (direct or through parent companies) from any country, as reviewers may want to know if money goes to foreign businesses, even friendly ones.</p>
+          <p>An in-depth analysis isn't needed because this overlaps with the Foreign Entity Assessment. Pointing reviewers to high-level influence through ownership (e.g. Chrysler is owned by multinational Stellantis) or key personnel is what helps.</p>
+        </div>
+      </section>
+
+      <!-- 6 ─────────────────────────────────────────── -->
+      <section id="demographics">
+        <h2><span class="n">6</span>Demographics of the location of work (LOW)</h2>
+        <div class="callout warn"><p>The <b>March 2026 template has no Justice40 / Demographics row.</b> Only add this section if it is requested for the FOA you are working on.</p></div>
+        <p>Formerly the "Justice40 Observations", the demographic check of the LOW region compares the LOW county with its neighbouring counties using the County Demographic (Poverty) Search Tool.</p>
+        <ol>
+          <li>Take the primary <b>Location of Work zip code</b> from the tracking log (it comes from the Data Capture, <i>Location of Work Zip</i>).</li>
+          <li>Find the zip code's county and look it up in the <b>neighboringcounties</b> sheet of the Poverty Search Tool:<br>
+            <span class="path">K:\Common\KEYLOGIC_PMC\FOA_Support\MESC\Templates\3 Active Templates\Assessments\Financial and Other Risk Assessment (FORA)\Poverty Search Tool</span></li>
+          <li>Fill it in using this format, pasting the table from the tool:</li>
+        </ol>
+        <p class="example">Location of Work is in San Francisco County. This LOW County and neighboring counties have poverty rates as follows:</p>
+        <table><thead><tr><th>County</th><th>Poverty rate</th></tr></thead><tbody>
+          <tr><td>San Francisco County, CA</td><td>10.31%</td></tr>
+          <tr><td>San Mateo County, CA</td><td>6.17%</td></tr>
+          <tr><td>Alameda County, CA</td><td>8.91%</td></tr>
+          <tr><td>Contra Costa County, CA</td><td>8.20%</td></tr>
+          <tr><td>Marin County, CA</td><td>6.94%</td></tr>
+        </tbody></table>
+        <p>The tool's workbook currently holds: non-white and white population counts, population below 100% FPL, unemployed population, and residents with 4-year and post-graduate degrees. Check which data points are compliant with current policy before including them.</p>
+      </section>
+
+      <!-- 7 ─────────────────────────────────────────── -->
+      <section id="sources">
+        <h2><span class="n">7</span>Sources and tools</h2>
+        <table><thead><tr><th style="width:34%">Source</th><th>Use it for</th></tr></thead><tbody>
+          <tr><td><a href="https://www.sec.gov/edgar/searchedgar/companysearch" target="_blank" rel="noopener">SEC EDGAR</a></td><td>10-K, 10-Q, 8-K and other filings for public (and many private) companies</td></tr>
+          <tr><td><a href="#filings">Foreign regulators and exchanges</a></td><td>Filings for non-US companies, parents and investors (see section 10)</td></tr>
+          <tr><td>State business registration directory</td><td>Registration and filings in the state where the company is incorporated</td></tr>
+          <tr><td><a href="https://finance.yahoo.com/" target="_blank" rel="noopener">Yahoo Finance</a>, <a href="https://www.google.com/finance/" target="_blank" rel="noopener">Google Finance</a>, <a href="https://seekingalpha.com/" target="_blank" rel="noopener">Seeking Alpha</a>, <a href="https://www.marketwatch.com/" target="_blank" rel="noopener">MarketWatch</a></td><td>Financial statements, risk analyses and analyst outlooks</td></tr>
+          <tr><td>CrunchBase, PitchBook</td><td>Venture-capital and private investment</td></tr>
+          <tr><td><a href="https://pacer.uscourts.gov/" target="_blank" rel="noopener">US Courts PACER</a>, national and local news</td><td>Lawsuits, legal and PR risks</td></tr>
+          <tr><td>US Census Bureau; US DHHS (Federal Poverty Level)</td><td>Demographic and poverty data</td></tr>
+          <tr><td>Company website</td><td>History, press releases, investors, partners and key staff</td></tr>
+        </tbody></table>
+        <h3>Internal tools</h3>
+        <ul>
+          <li><b>County Demographic Search Tool</b> (Poverty Search Tool): the main internal tool; see <a href="#demographics">Demographics</a> for its location.</li>
+          <li><b>SEC Filing Bot</b>: compiles all publicly disclosed financial documents for a company, given its Central Index Key (CIK).</li>
+        </ul>
+      </section>
+
+      <!-- 8 ─────────────────────────────────────────── -->
+      <section id="wording">
+        <h2><span class="n">8</span>What to say</h2>
+        <p>Keep each applicant to a short, factual summary that decision-makers can scan, with source links where MESC may want more detail. If you don't find major issues, use wording like:</p>
+        <div class="callout"><p class="example">No major legal or economic issues identified [private ownership makes it difficult to identify all investors and influences].</p></div>
+      </section>
+
+      <!-- 9 ─────────────────────────────────────────── -->
+      <section id="refreshers">
+        <h2><span class="n">9</span>Financial document refreshers</h2>
+        <div class="stages">
+          <div class="stage-card"><h4>Investopedia</h4><ul>
+            <li><a href="https://www.investopedia.com/articles/04/031004.asp" target="_blank" rel="noopener">Balance sheet</a></li>
+            <li><a href="https://www.investopedia.com/terms/i/incomestatement.asp" target="_blank" rel="noopener">Income statement</a></li>
+            <li><a href="https://www.investopedia.com/terms/c/cashflowstatement.asp" target="_blank" rel="noopener">Cash flow statement</a></li></ul></div>
+          <div class="stage-card"><h4>Harvard Business School</h4><ul>
+            <li><a href="https://online.hbs.edu/blog/post/how-to-read-financial-statements" target="_blank" rel="noopener">Financial statement basics</a></li>
+            <li><a href="https://online.hbs.edu/blog/post/how-to-read-a-balance-sheet" target="_blank" rel="noopener">Balance sheet</a></li>
+            <li><a href="https://online.hbs.edu/blog/post/income-statement-analysis" target="_blank" rel="noopener">Income statement</a></li>
+            <li><a href="https://online.hbs.edu/blog/post/how-to-read-a-cash-flow-statement" target="_blank" rel="noopener">Cash flow statement</a></li></ul></div>
+        </div>
+      </section>
+
+      <!-- 10 ────────────────────────────────────────── -->
+      <section id="filings">
+        <h2><span class="n">10</span>Filing databases by country</h2>
+        <p>Where to find company filings and disclosures outside the US, useful for foreign parent companies, investors and sub-recipients. Type a country or region to filter.</p>
+        <input type="text" id="linkFilter" placeholder="Filter, e.g. China, Europe, Japan…" autocomplete="off" style="max-width:340px;margin:4px 0 14px">
+        <div id="foraLinks"></div>
+        <p class="empty-note" id="linkEmpty" style="display:none">No databases match.</p>
+      </section>
+    </article>
+  </div>
+</div>
+
+<script>
+// Highlight the contents entry for the section currently in view, and scroll
+// inside the content panel (not the whole page) when a contents link is clicked.
+(function () {
+  var content = document.getElementById('content');
+  var links = Array.prototype.slice.call(document.querySelectorAll('#toc a'));
+  links.forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      var t = document.querySelector(a.getAttribute('href'));
+      if (t) { e.preventDefault(); content.scrollTo({ top: t.offsetTop - 8, behavior: 'smooth' }); }
+    });
+  });
+  document.querySelectorAll('.doc a[href^="#"]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      var t = document.querySelector(a.getAttribute('href'));
+      if (!t) return;
+      e.preventDefault();
+      if (t.tagName === 'DETAILS') t.open = true;
+      content.scrollTo({ top: t.offsetTop - 8, behavior: 'smooth' });
+    });
+  });
+  function mark() {
+    var y = content.scrollTop + 60, cur = links[0];
+    links.forEach(function (a) { var s = document.querySelector(a.getAttribute('href')); if (s && s.offsetTop <= y) cur = a; });
+    if (content.scrollTop + content.clientHeight >= content.scrollHeight - 4) cur = links[links.length - 1];  // at the bottom: last section
+    links.forEach(function (a) { a.classList.toggle('on', a === cur); });
+  }
+  content.addEventListener('scroll', mark); mark();
+
+  // Section 10: company filing databases by country. Add, edit or remove links here,
+  // one per line: { title, url, desc, tags }.
+  var REGULATORS = [
+  { title: 'SEC EDGAR', url: 'https://www.sec.gov/cgi-bin/browse-edgar', desc: 'The benchmark; free HTML/XBRL', tags: ['USA', 'Americas'] },
+  { title: 'SSE Disclosure', url: 'https://english.sse.com.cn', desc: 'English portal; primary filings at cninfo.com.cn', tags: ['China', 'Shanghai', 'Asia-Pacific'] },
+  { title: 'CNINFO / SZSE', url: 'https://www.cninfo.com.cn', desc: 'CSRC-designated disclosure platform; Chinese-primary', tags: ['China', 'Shenzhen', 'Asia-Pacific'] },
+  { title: 'CSRC', url: 'https://www.csrc.gov.cn', desc: 'China Securities Regulatory Commission', tags: ['China', 'Regulator', 'Asia-Pacific'] },
+  { title: 'EDINET', url: 'https://disclosure2.edinet-fsa.go.jp', desc: 'FSA statutory filings (有価証券報告書 etc.)', tags: ['Japan', 'Asia-Pacific'] },
+  { title: 'TDnet / JPX', url: 'https://www.jpx.co.jp/english/equities/listing/disclosure/tdnet/', desc: 'Timely disclosure filings for all Japan-listed companies; free 31-day window, paid historical', tags: ['Japan', 'Asia-Pacific'] },
+  { title: 'Companies House', url: 'https://find-and-update.company-information.service.gov.uk', desc: 'Even private companies must file; stored as PDFs', tags: ['UK', 'Europe'] },
+  { title: 'FCA National Storage Mechanism', url: 'https://data.fca.org.uk/#/nsm/nationalstoragemechanism', desc: 'Regulated issuer disclosures (prospectuses, annual reports)', tags: ['UK', 'Europe'] },
+  { title: 'HKEX e-Disclosure', url: 'https://www.hkexnews.hk', desc: 'Listed company filings; well-structured, English available', tags: ['Hong Kong', 'Asia-Pacific'] },
+  { title: 'SEDAR+', url: 'https://www.sedarplus.ca', desc: 'Closest to EDGAR in breadth and ease of use', tags: ['Canada', 'Americas'] },
+  { title: 'AMF BDIF', url: 'https://www.amf-france.org/en/regulated-information', desc: 'Autorité des marchés financiers regulated info database', tags: ['France', 'Europe'] },
+  { title: 'SEBI EFTS', url: 'https://www.sebi.gov.in/filings.html', desc: 'India Securities & Exchange Board regulator portal', tags: ['India', 'Regulator', 'Asia-Pacific'] },
+  { title: 'NEAPS (NSE)', url: 'https://www.nseindia.com/companies-listing/corporate-filings-announcements', desc: 'NSE Electronic Application Processing System for SEBI-format compliance disclosures', tags: ['India', 'NSE', 'Asia-Pacific'] },
+  { title: 'BSE Filing', url: 'https://www.bseindia.com/corporates/ann.html', desc: 'BSE listed company announcements', tags: ['India', 'BSE', 'Asia-Pacific'] },
+  { title: 'Tadawul / Muqeem', url: 'https://www.saudiexchange.sa/wps/portal/tadawul/market-participants/issuers/company-disclosures', desc: 'CMA-regulated disclosures', tags: ['Saudi Arabia', 'Middle East'] },
+  { title: 'DART (FSS)', url: 'https://dart.fss.or.kr', desc: 'Korean primary; English version at englishdart.fss.or.kr. English filings are voluntary with no legal effect', tags: ['South Korea', 'Asia-Pacific'] },
+  { title: 'Bundesanzeiger', url: 'https://www.bundesanzeiger.de', desc: 'Federal Gazette; mandatory annual report filings', tags: ['Germany', 'Europe'] },
+  { title: 'BaFin / SDDB', url: 'https://portal.mvp.bafin.de/database/DissPublication/', desc: "BaFin's issuer disclosure database", tags: ['Germany', 'Europe'] },
+  { title: 'ASX Announcements', url: 'https://www.asx.com.au/markets/company', desc: 'Exchange-hosted; continuous disclosure model', tags: ['Australia', 'Asia-Pacific'] },
+  { title: 'SIX Exchange Regulation', url: 'https://www.ser-ag.com/en/resources/notifications-market-participants.html', desc: 'Issuer notifications and ad hoc disclosures', tags: ['Switzerland', 'Europe'] },
+  { title: 'MOPS (TWSE)', url: 'https://mops.twse.com.tw/mops/web/index', desc: 'Market Observation Post System; Chinese-primary', tags: ['Taiwan', 'Asia-Pacific'] },
+  { title: 'AFM Register', url: 'https://www.afm.nl/en/professionals/registers', desc: 'Dutch regulator; EU Transparency Directive filings', tags: ['Netherlands', 'EU', 'Europe'] },
+  { title: 'ESMA OAM Network', url: 'https://www.esma.europa.eu/investor-corner/esma-registers/oam', desc: 'Links to all EU Officially Appointed Mechanisms', tags: ['EU', 'Europe'] },
+  { title: 'CNMV', url: 'https://www.cnmv.es/portal/Consultas/BusquedaPorEmisor.aspx', desc: 'Comisión Nacional del Mercado de Valores', tags: ['Spain', 'Europe'] },
+  { title: 'CVM / ENET', url: 'https://www.rad.cvm.gov.br/ENET/frmConsultaExterna.aspx', desc: 'Comissão de Valores Mobiliários; Portuguese-primary', tags: ['Brazil', 'Americas'] },
+  { title: 'SGX SGXNet', url: 'https://www.sgx.com/securities/company-announcements', desc: 'SGX company announcements; English standard', tags: ['Singapore', 'Asia-Pacific'] },
+  { title: 'Nasdaq Nordic / Cision', url: 'https://www.nasdaqomxnordic.com/news/companynews', desc: 'Exchange disclosures for Stockholm, Helsinki, Copenhagen, Reykjavik', tags: ['Sweden', 'Nordics', 'Europe'] },
+  { title: 'JSE SENS', url: 'https://www.jse.co.za/current-companies/company-announcements', desc: 'Stock Exchange News Service', tags: ['South Africa', 'Africa'] }
+  ];
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var html = '<div class="flinks">';
+  REGULATORS.forEach(function (l) {
+      html += '<a class="flink" href="' + esc(l.url) + '" target="_blank" rel="noopener"><b>' + esc(l.title) + '<span>↗</span></b><p>' + esc(l.desc) + '</p>' +
+        '<div class="chips">' + (l.tags || []).map(function (t) { return '<span class="chip">' + esc(t) + '</span>'; }).join('') + '</div></a>';
+  });
+  document.getElementById('foraLinks').innerHTML = html + '</div>';
+  document.getElementById('linkFilter').addEventListener('input', function () {
+    var q = this.value.trim().toLowerCase(), any = false;
+    document.querySelectorAll('.flink').forEach(function (a) {
+      var hit = !q || a.textContent.toLowerCase().indexOf(q) !== -1;
+      a.style.display = hit ? '' : 'none'; if (hit) any = true;
+    });
+    document.getElementById('linkEmpty').style.display = any ? 'none' : '';
+  });
+})();
+</script>
+</body>
+</html>

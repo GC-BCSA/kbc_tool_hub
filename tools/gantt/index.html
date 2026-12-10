@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gantt — Chart Builder</title>
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<link rel="icon" type="image/png" href="../../hub/img/favicon.png" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/png" href="../../hub/img/favicon-white.png" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="../../hub/theme.css">  <!-- shared colors, fonts, buttons, inputs -->
+<link rel="stylesheet" href="../../hub/tool.css">   <!-- shared tool layout -->
+<script src="../../hub/tool.js"></script>            <!-- light/dark mode, hub embedding -->
+<script src="../../hub/export.js"></script>          <!-- shared PNG export dialog -->
+<script src="../../hub/textstyle.js"></script>       <!-- click any chart text to style it -->
+<style>
+/* Styles used only by this tool. The shared look is in hub/theme.css and hub/tool.css. */
+
+</style>
+</head>
+<body>
+<header>
+  <div class="tool-brand" data-kbc-hide-embedded>
+    <span class="tool-logo"><img class="logo-for-light" src="../../hub/img/kbc-logo.png" alt="KBC"><img class="logo-for-dark" src="../../hub/img/kbc-logo-white.png" alt="KBC"></span>
+    <div class="logo">Gantt Chart Builder<span>· Tools Hub</span></div>
+    <button class="icon-btn" type="button" data-kbc-theme-toggle></button>
+  </div>
+  <div class="header-actions">
+    <button class="hbtn primary" onclick="renderChart()">Render</button>
+    <button class="hbtn ghost" onclick="resetView()">Reset view</button>
+    <button class="hbtn green" onclick="exportPNG()">Export PNG</button>
+  </div>
+</header>
+<div class="main">
+  <div class="sidebar">
+    <div class="sidebar-body">
+      <div class="label">CSV data</div>
+      <textarea id="csvInput" data-kbc-prefill rows="16" placeholder="task,owner,start,end,group,pct_complete
+Discovery,Amy,2024-01-08,2024-01-19,Planning,100
+Requirements,James,2024-01-15,2024-02-02,Planning,100
+Architecture,Amy,2024-02-05,2024-02-23,Design,80
+UI Mockups,Sara,2024-02-12,2024-03-01,Design,60
+Backend Dev,James,2024-02-26,2024-04-12,Build,40
+Frontend Dev,Sara,2024-03-04,2024-04-19,Build,25
+QA Testing,Amy,2024-04-15,2024-05-03,Test,0
+UAT,James,2024-04-29,2024-05-10,Test,0
+Launch,All,2024-05-13,2024-05-17,Deploy,0"></textarea>
+      <div class="err-msg" id="errMsg"></div>
+      <div class="info-note">Dates: YYYY-MM-DD. pct_complete and group are optional.</div>
+      <div style="margin-top:18px;">
+        <div class="label">Color by</div>
+        <div class="opt-row">
+          <select id="colorBy">
+            <option value="group">Group</option>
+            <option value="owner">Owner</option>
+            <option value="pct">% Complete</option>
+          </select>
+        </div>
+        <div class="label">Row height</div>
+        <div class="opt-row">
+          <input type="range" id="rowH" min="18" max="48" value="28">
+          <span class="val-badge" id="rowHVal">28</span>
+        </div>
+        <div class="label">Today line</div>
+        <div class="opt-row">
+          <select id="todayLine">
+            <option value="yes" selected>Show</option>
+            <option value="no">Hide</option>
+          </select>
+        </div>
+        <div class="label">Task labels</div>
+        <div class="opt-row">
+          <select id="taskLabels">
+            <option value="inside" selected>Inside bar</option>
+            <option value="right">Right of bar</option>
+            <option value="none">None</option>
+          </select>
+        </div>
+        <div class="label">Timeline (X axis) title</div>
+        <div class="opt-row"><input type="text" id="xTitle" placeholder="e.g. 2026 schedule" autocomplete="off"></div>
+        <div class="label">Tasks (Y axis) title</div>
+        <div class="opt-row"><input type="text" id="yTitle" placeholder="e.g. Workstream" autocomplete="off"></div>
+        <div class="label">Date format</div>
+        <div class="opt-row">
+          <select id="dateFmt">
+            <option value="%b %d" selected>Jan 07</option>
+            <option value="%d %b">07 Jan</option>
+            <option value="%m/%d">01/07</option>
+            <option value="%m/%d/%y">01/07/26</option>
+            <option value="%Y-%m-%d">2026-01-07</option>
+            <option value="%b %Y">Jan 2026</option>
+          </select>
+        </div>
+        <div class="label">Date label angle</div>
+        <div class="opt-row">
+          <input type="range" id="xAngle" min="-90" max="0" step="15" value="0">
+          <span class="val-badge" id="xAngleVal">0°</span>
+        </div>
+      </div>
+    </div>
+    <div class="sidebar-footer">
+      <button class="sbtn primary" onclick="renderChart()">Render</button>
+      <button class="sbtn" onclick="downloadTemplate()">CSV template</button>
+    </div>
+  </div>
+  <div class="chart-area">
+    <svg id="chart-svg" data-kbc-text-edit></svg>
+    <div class="chart-status" id="chartStatus">Paste data, then click Render.</div>
+  </div>
+</div>
+<div class="tooltip" id="tooltip"></div>
+<script>
+const TEMPLATE=`task,owner,start,end,group,pct_complete
+Discovery,Amy,2024-01-08,2024-01-19,Planning,100
+Requirements,James,2024-01-15,2024-02-02,Planning,100
+Architecture,Amy,2024-02-05,2024-02-23,Design,80
+UI Mockups,Sara,2024-02-12,2024-03-01,Design,60
+Backend Dev,James,2024-02-26,2024-04-12,Build,40
+Frontend Dev,Sara,2024-03-04,2024-04-19,Build,25
+QA Testing,Amy,2024-04-15,2024-05-03,Test,0
+UAT,James,2024-04-29,2024-05-10,Test,0
+Launch,All,2024-05-13,2024-05-17,Deploy,0`;
+
+function downloadTemplate(){ const b=new Blob([TEMPLATE],{type:'text/csv'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='gantt_template.csv'; a.click(); }
+
+function parseCSV(text){
+  const lines=text.trim().split('\n').filter(l=>l.trim()&&!l.startsWith('#'));
+  if(!lines.length) throw new Error('No data');
+  const hdr=lines[0].split(',').map(h=>h.trim().toLowerCase());
+  const get=(k,fallback=-1)=>{ const i=hdr.indexOf(k); return i>=0?i:fallback; };
+  const ti=get('task'), oi=get('owner'), si=get('start'), ei=get('end'), gi=get('group'), pi=get('pct_complete');
+  if(ti<0||si<0||ei<0) throw new Error('CSV must have: task, start, end');
+  const rows=[];
+  for(let i=1;i<lines.length;i++){
+    const c=lines[i].split(',').map(x=>x.trim());
+    const s=new Date(c[si]), e=new Date(c[ei]);
+    if(isNaN(s)||isNaN(e)) continue;
+    rows.push({ task:c[ti]||'', owner:oi>=0?c[oi]:'', start:s, end:e, group:gi>=0?(c[gi]||'Other'):'Other', pct:pi>=0?parseFloat(c[pi])||0:0 });
+  }
+  if(!rows.length) throw new Error('No valid rows found');
+  return rows;
+}
+
+const DOE=['#005B82','#00A9E0','#E37222','#FECB00','#5A6A71','#0F6636','#69BE28','#C3C8C8','#21409A','#1A204C'];
+let zoomBehavior;
+
+function renderChart(){
+  const errEl=document.getElementById('errMsg'); errEl.style.display='none';
+  try{
+    const rows=parseCSV(document.getElementById('csvInput').value);
+    drawGantt(rows);
+    document.getElementById('chartStatus').textContent=`${rows.length} tasks · ${d3.min(rows,r=>r.start).toDateString()} – ${d3.max(rows,r=>r.end).toDateString()}`;
+  }catch(e){ errEl.textContent=e.message; errEl.style.display='block'; }
+}
+
+function drawGantt(rows){
+  const svgEl=document.getElementById('chart-svg');
+  const W=svgEl.clientWidth||900, H=svgEl.clientHeight||560;
+  const rowH=+document.getElementById('rowH').value;
+  const colorBy=document.getElementById('colorBy').value;
+  const showToday=document.getElementById('todayLine').value==='yes';
+  const lblMode=document.getElementById('taskLabels').value;
+
+  // Axis label options
+  const xTitle=document.getElementById('xTitle').value.trim();
+  const yTitle=document.getElementById('yTitle').value.trim();
+  const dateFmt=document.getElementById('dateFmt').value;
+  const xAngle=+document.getElementById('xAngle').value;
+  const tilt=Math.abs(Math.sin(xAngle*Math.PI/180));
+  const labelW=160, margin={top:48+Math.round(tilt*46)+(xTitle?22:0),right:20,bottom:20,left:labelW+(yTitle?26:0)};
+  const iW=W-margin.left-margin.right;
+
+  const minDate=d3.min(rows,r=>r.start), maxDate=d3.max(rows,r=>r.end);
+  const datePad=86400000*2;
+  const x=d3.scaleTime().domain([new Date(minDate-datePad),new Date(+maxDate+datePad)]).range([0,iW]);
+
+  const groups=[...new Set(rows.map(r=>r.group))];
+  const owners=[...new Set(rows.map(r=>r.owner))];
+  const colorKey=colorBy==='group'?groups:colorBy==='owner'?owners:null;
+  const colorScale=colorKey?d3.scaleOrdinal(DOE).domain(colorKey):null;
+
+  const svg=d3.select(svgEl); svg.selectAll('*').remove();
+  const totalH=Math.max(H, margin.top+margin.bottom+rows.length*rowH+20);
+  svg.attr('viewBox',`0 0 ${W} ${totalH}`);
+
+  const g=svg.append('g').attr('transform',`translate(${margin.left},${margin.top})`);
+  if(!zoomBehavior){
+    zoomBehavior=d3.zoom().scaleExtent([0.3,8]).on('zoom',e=>g.attr('transform',`translate(${margin.left+e.transform.x},${margin.top+e.transform.y})scale(${e.transform.k})`));
+    svg.call(zoomBehavior); svg.on('dblclick.zoom',null);
+  } else svg.call(zoomBehavior);
+
+  const tooltip=document.getElementById('tooltip');
+
+  // x axis
+  const xAxis=g.append('g').call(d3.axisTop(x).ticks(Math.floor(iW/80)).tickFormat(d3.timeFormat(dateFmt)));
+  xAxis.selectAll('text').attr('fill','rgba(255,255,255,0.7)').attr('font-family','var(--font-mono)').attr('font-size',9);
+  if (xAngle) xAxis.selectAll('text').attr('transform',`rotate(${xAngle})`).attr('text-anchor','start').attr('dx','0.4em').attr('dy','-0.2em');
+  // Axis titles
+  if (xTitle) g.append('text').attr('class','axis-title').attr('x',iW/2).attr('y',-margin.top+34)
+    .attr('text-anchor','middle').attr('fill','rgba(255,255,255,0.85)').attr('font-family','var(--font-mono)').attr('font-size',12).text(xTitle);
+  if (yTitle) g.append('text').attr('class','axis-title').attr('transform','rotate(-90)').attr('x',-(rows.length*rowH)/2).attr('y',-labelW-12)
+    .attr('text-anchor','middle').attr('fill','rgba(255,255,255,0.85)').attr('font-family','var(--font-mono)').attr('font-size',12).text(yTitle);
+  xAxis.selectAll('.domain,.tick line').attr('stroke','rgba(255,255,255,0.2)');
+
+  // vertical grid
+  g.append('g').selectAll('line.vgrid').data(x.ticks(Math.floor(iW/80))).join('line')
+    .attr('class','vgrid').attr('x1',d=>x(d)).attr('x2',d=>x(d)).attr('y1',0).attr('y2',rows.length*rowH)
+    .attr('stroke','rgba(255,255,255,0.05)').attr('stroke-width',1);
+
+  // group separators + labels
+  if(colorBy==='group'){
+    let prevGroup=null, groupStartIdx=0;
+    rows.forEach((r,i)=>{
+      if(r.group!==prevGroup&&prevGroup!==null){
+        g.append('line').attr('x1',-labelW).attr('x2',iW).attr('y1',i*rowH).attr('y2',i*rowH).attr('stroke','rgba(255,255,255,0.12)').attr('stroke-width',1);
+      }
+      if(r.group!==prevGroup){ prevGroup=r.group; groupStartIdx=i; }
+    });
+  }
+
+  // rows
+  rows.forEach((r,i)=>{
+    const y0=i*rowH, barH=rowH*0.55, barY=y0+(rowH-barH)/2;
+
+    // row bg
+    g.append('rect').attr('x',-labelW).attr('width',iW+labelW).attr('y',y0).attr('height',rowH)
+      .attr('fill',i%2===0?'rgba(255,255,255,0.025)':'transparent');
+
+    // task label
+    g.append('text').attr('x',-8).attr('y',y0+rowH/2).attr('dy','0.35em').attr('text-anchor','end')
+      .attr('fill','rgba(255,255,255,0.75)').attr('font-family','var(--font-mono)').attr('font-size',10)
+      .text(r.task.length>22?r.task.slice(0,21)+'…':r.task);
+
+    // bar
+    const bx=x(r.start), bw=Math.max(4,x(r.end)-x(r.start));
+    let col;
+    if(colorBy==='pct'){ col=d3.interpolateRdYlGn(r.pct/100); }
+    else { col=colorScale(colorBy==='group'?r.group:r.owner); }
+
+    g.append('rect').attr('x',bx).attr('y',barY).attr('width',bw).attr('height',barH).attr('fill',col).attr('rx',3).attr('opacity',0.85)
+      .on('mouseover',function(e){ d3.select(this).attr('opacity',1); tooltip.style.display='block'; tooltip.innerHTML=`<b>${r.task}</b> · ${r.owner}<br>${r.start.toDateString()} – ${r.end.toDateString()} · ${r.pct}%`; })
+      .on('mousemove',e=>{ tooltip.style.left=(e.clientX+14)+'px'; tooltip.style.top=(e.clientY-8)+'px'; })
+      .on('mouseout',function(){ d3.select(this).attr('opacity',0.85); tooltip.style.display='none'; });
+
+    // progress bar
+    if(r.pct>0&&r.pct<100){
+      g.append('rect').attr('x',bx).attr('y',barY).attr('width',bw*r.pct/100).attr('height',barH).attr('fill','rgba(255,255,255,0.2)').attr('rx',3);
+    }
+
+    // label
+    if(lblMode==='inside'&&bw>30){
+      g.append('text').attr('x',bx+5).attr('y',barY+barH/2).attr('dy','0.35em')
+        .attr('fill','rgba(255,255,255,0.9)').attr('font-family','var(--font-mono)').attr('font-size',9)
+        .text(r.owner||(r.pct>0?`${r.pct}%`:''));
+    } else if(lblMode==='right'){
+      g.append('text').attr('x',bx+bw+5).attr('y',barY+barH/2).attr('dy','0.35em')
+        .attr('fill','rgba(255,255,255,0.6)').attr('font-family','var(--font-mono)').attr('font-size',9)
+        .text(r.owner);
+    }
+  });
+
+  // today line
+  if(showToday){
+    const today=new Date(); const tx=x(today);
+    if(tx>=0&&tx<=iW){
+      g.append('line').attr('x1',tx).attr('x2',tx).attr('y1',-margin.top+4).attr('y2',rows.length*rowH).attr('stroke','#FECB00').attr('stroke-width',1.5).attr('stroke-dasharray','4,3');
+      g.append('text').attr('x',tx+4).attr('y',-margin.top+14).attr('fill','#FECB00').attr('font-family','var(--font-mono)').attr('font-size',9).text('TODAY');
+    }
+  }
+
+  // legend
+  const legendKeys=colorKey||[];
+  const lg=svg.append('g').attr('transform',`translate(${margin.left},8)`);
+  legendKeys.slice(0,8).forEach((k,i)=>{
+    lg.append('rect').attr('x',i*110).attr('y',0).attr('width',10).attr('height',10).attr('fill',colorScale(k)).attr('rx',2);
+    lg.append('text').attr('x',i*110+14).attr('y',9).attr('fill','rgba(255,255,255,0.7)').attr('font-family','var(--font-mono)').attr('font-size',9).text(k);
+  });
+}
+
+function resetView(){ if(zoomBehavior) d3.select('#chart-svg').transition().duration(400).call(zoomBehavior.transform,d3.zoomIdentity); }
+
+// Export PNG: shared dialog (aspect ratio, background, position) in hub/export.js
+function exportPNG(){
+  KBCExport.open({ svg: document.getElementById('chart-svg'), name: 'gantt', crop: true, background: '#1c2733' });
+}
+
+document.getElementById('rowH').oninput=function(){ document.getElementById('rowHVal').textContent=this.value; };
+// Axis label options redraw straight away.
+['xTitle','yTitle'].forEach(id=>document.getElementById(id).addEventListener('input',()=>{ try{renderChart();}catch(e){} }));
+document.getElementById('dateFmt').addEventListener('change',()=>{ try{renderChart();}catch(e){} });
+document.getElementById('xAngle').addEventListener('input',function(){ document.getElementById('xAngleVal').textContent=this.value+'°'; try{renderChart();}catch(e){} });
+window.addEventListener('load',renderChart);
+window.addEventListener('resize',()=>{ try{renderChart();}catch(e){} });
+</script>
+</body>
+</html>

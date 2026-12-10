@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Choropleth Map: how to use it</title>
+<link rel="icon" type="image/png" href="../../hub/img/favicon.png" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/png" href="../../hub/img/favicon-white.png" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="../../hub/theme.css">
+<link rel="stylesheet" href="../../hub/guide.css">
+<script src="../../hub/tool.js"></script>
+<!--
+  VISUAL GUIDE for Choropleth Map. Opened by the tool's Help button.
+  Edit the text here directly. Pictures are in guide/ and can be retaken with
+  hub/guide-screenshots.py after the tool's look changes.
+-->
+</head>
+<body>
+<div class="scene"></div>
+<div class="g-wrap">
+
+<div class="g-top">
+  <span class="tool-logo"><img class="logo-for-light" src="../../hub/img/kbc-logo.png" alt="KBC"><img class="logo-for-dark" src="../../hub/img/kbc-logo-white.png" alt="KBC"></span>
+  <span class="crumb">Tools Hub · <b>Choropleth Map</b> guide</span>
+  <span class="spacer"></span>
+  <a class="btn primary" href="index.html">Open the tool</a>
+  <button class="icon-btn" type="button" data-kbc-theme-toggle></button>
+</div>
+
+<header class="g-hero">
+  <h1>Choropleth Map</h1>
+  <p class="tagline">Shade U.S. states or counties by value.</p>
+  <img class="shot" src="guide/hero.png" alt="A U.S. map with states shaded in blues by value" loading="lazy">
+  <p class="caption">One layer of state values in the Blues scheme.</p>
+  <p class="intro">Paste a value for each state or county, pick a color scheme and scale, and the map shades each area. Up to 6 layers can be stacked.</p>
+</header>
+<section class="g-sec" id="contents">
+  <h2>Contents</h2>
+  <table class="g-contents"><tbody><tr><td><a href="#quick-start">Quick start</a></td><td>From values to shaded map</td></tr><tr><td><a href="#what-you-need">What you need</a></td><td>How to write states and counties</td></tr><tr><td><a href="#screen">The screen at a glance</a></td><td>Every control, numbered</td></tr><tr><td><a href="#steps">Step by step</a></td><td>Layers, colors, export</td></tr><tr><td><a href="#troubleshooting">Troubleshooting</a></td><td>Fixes for common problems</td></tr><tr><td><a href="#reference">Reference</a></td><td>Scales and schemes</td></tr></tbody></table>
+</section>
+<section class="g-sec" id="quick-start">
+  <h2>Quick start</h2>
+  <div class="g-quick"><div><b class="step">1. Paste values</b>In <b>Layer 1</b>, paste one <code>state, value</code> per line.</div><div><b class="step">2. Plot</b>Click <b>Plot data</b> (top bar).</div><div><b class="step">3. Style</b>Choose a <b>Scheme</b>, <b>Scale</b> and <b>Opacity</b>.</div><div><b class="step">4. Export</b>Click <b>Export PNG</b>, choose a shape and background, download.</div></div>
+  <div class="callout"><span class="t">Important</span><p>Nothing is saved. Switching to another tool, refreshing or closing the page clears what you entered, so <b>export your result before you leave</b> and keep your data in Excel or SharePoint.</p></div>
+</section>
+<section class="g-sec" id="what-you-need">
+  <h2>What you need</h2>
+  <table><thead><tr><th>Level</th><th>Each line</th><th>Examples</th></tr></thead><tbody><tr><td><b>STATE</b></td><td><code>state, value</code> or <code>fips, value</code></td><td><code>West Virginia, 45</code> · <code>CA, 88</code> · <code>54, 12</code></td></tr><tr><td><b>COUNTY</b></td><td><code>county, state, value</code> or <code>fips, value</code></td><td><code>Kanawha, WV, 850</code> · <code>Wood County, West Virginia, 410</code> · <code>54039, 1200</code></td></tr></tbody></table><p>The value is always the last item on the line. “County”, “Parish” and similar words are optional.</p>
+</section>
+<section class="g-sec" id="screen">
+  <h2>The screen at a glance</h2>
+  <img class="shot" src="guide/tour.png" alt="The Choropleth Map screen with numbered callouts" loading="lazy">
+  <table style="margin-top:16px"><thead><tr><th>#</th><th>What it is</th><th>What it does</th></tr></thead><tbody><tr><td class="num"><span>1</span></td><td><b>Map view</b></td><td><b>US + AK/HI</b>, <b>Lower 48</b> or <b>World</b>.</td></tr><tr><td class="num"><span>2</span></td><td><b>Plot data</b></td><td>Shades the map from every layer.</td></tr><tr><td class="num"><span>3</span></td><td><b>Water</b></td><td>Shows or hides the water background.</td></tr><tr><td class="num"><span>4</span></td><td><b>Legend</b></td><td>Shows or hides the legend box.</td></tr><tr><td class="num"><span>5</span></td><td><b>Reset view</b></td><td>Undoes zooming and panning.</td></tr><tr><td class="num"><span>6</span></td><td><b>Export PNG</b></td><td>Opens the export window: aspect ratio, background, position.</td></tr><tr><td class="num"><span>7</span></td><td><b>Layer card</b></td><td>Level, scale, color scheme, range, opacity and data for one layer.</td></tr><tr><td class="num"><span>8</span></td><td><b>+ Add layer</b></td><td>Adds another layer (up to 6). <b>Clear all</b> removes them all.</td></tr><tr><td class="num"><span>9</span></td><td><b>Legend box</b></td><td>A color bar for each visible layer, with its range.</td></tr><tr><td class="num"><span>10</span></td><td><b>Map</b></td><td>Scroll to zoom, drag to pan. Hover an area for its value.</td></tr></tbody></table>
+</section>
+<section class="g-sec" id="steps">
+  <h2>Step by step</h2>
+  <h3 id="step-1"><span class="n">1</span>Fill in a layer</h3>
+  <div class="g-step"><img class="shot" src="guide/card.png" alt="A layer card with level, scale, scheme, range, opacity and data" loading="lazy"><div><ol><li><b>Level:</b> <b>STATE</b> or <b>COUNTY</b>.</li><li>Paste your lines into the data box.</li><li><b>Scheme:</b> a color ramp (shown in <b>Ramp</b>); <b>Custom</b> lets you pick both ends.</li><li><b>Scale:</b> <b>Linear</b>, <b>Quantile</b> or <b>Quantize</b> (see <a href="#reference">Reference</a>).</li><li><b>Range:</b> leave on <i>auto</i>, or type a minimum and maximum to fix the color scale.</li><li><b>Opacity</b>, then click <b>Plot data</b>. The card shows how many matched and failed.</li></ol></div></div>
+  <h3 id="step-2"><span class="n">2</span>Export a PNG</h3>
+  <div class="g-step"><img class="shot" src="guide/export.png" alt="The Export PNG window with aspect ratios, background and a preview" loading="lazy"><div><ol>
+<li>Click <b>Export PNG</b> (top right). A preview window opens with the map exactly as it looks on screen, including any zoom.</li>
+<li><b>Aspect ratio:</b> pick <b>1:1</b>, <b>2:3</b>, <b>3:2</b>, <b>4:5</b>, <b>5:4</b> or <b>16:9</b> (slides). The size in pixels is shown top right; the short side is always 2000 px.</li>
+<li><b>Background:</b> <b>Solid</b> or <b>Transparent</b> (for placing on a colored slide). The checkerboard shows what will be see-through.</li>
+<li><b>Drag</b> the map in the preview to move it within the image. <b>Center</b> puts it back in the middle.</li>
+<li>Click <b>Download PNG</b>. <b>Cancel</b>, <kbd>Esc</kbd> or clicking outside the window closes it.</li>
+</ol></div></div>
+</section>
+<section class="g-sec g-ts" id="troubleshooting">
+  <h2>Troubleshooting</h2>
+  <h3><span class="n">1</span>My data disappeared</h3>
+  <p class="cause"><b>Cause:</b> Nothing is stored: switching tools, refreshing or closing the page clears it.</p>
+  <ol><li>Keep your data in Excel or a CSV file and paste it in each time.</li><li>Export the result before leaving the tool.</li></ol>
+  <h3><span class="n">2</span>Some lines “failed”</h3>
+  <p class="cause"><b>Cause:</b> The state or county name was not recognized.</p>
+  <ol><li>Use the 2-letter state abbreviation, e.g. <code>Kanawha, WV, 850</code>.</li><li>Or use FIPS codes (2 digits for states, 5 for counties).</li></ol>
+  <h3><span class="n">3</span>Everything is nearly the same color</h3>
+  <p class="cause"><b>Cause:</b> One very large or small value stretches the scale.</p>
+  <ol><li>Switch <b>Scale</b> to <b>Quantile</b>.</li><li>Or set the <b>Range</b> by hand.</li></ol>
+  <h3><span class="n">4</span>Export PNG does nothing</h3>
+  <p class="cause"><b>Cause:</b> The browser blocked the download, or the export window is open behind something.</p>
+  <ol><li>Look for a blocked-download icon in the address bar and allow downloads for this page.</li><li>If the hub is open inside SharePoint or Teams, click <b>New tab</b> in the hub (top right) and export from there.</li></ol>
+  <div class="callout note"><span class="t">Note</span><p>Still stuck? Press <kbd>F12</kbd>, open <b>Console</b>, and copy any red messages into an email to the tool owner along with your data (or a sample of it).</p></div>
+</section>
+<section class="g-sec" id="reference">
+  <h2>Reference</h2>
+  <table><thead><tr><th>Scale</th><th>Use it when</th></tr></thead><tbody><tr><td><b>Linear</b></td><td>Values are spread fairly evenly.</td></tr><tr><td><b>Quantile</b></td><td>Values are skewed: 7 bands with the same number of areas each.</td></tr><tr><td><b>Quantize</b></td><td>You want 7 equal-width bands.</td></tr></tbody></table><p>Schemes: Blues, Oranges, Greens, Reds, Purples, Teal, Magma, Viridis (color-blind friendly), Red→Green and Red→Blue (diverging), or Custom. Map shapes come from the U.S. Census Bureau. The legend box is not part of the exported image.</p>
+  <details class="g-more"><summary>For whoever maintains this tool</summary>
+    <p>The tool is the single page <code>tools/choropleth_map/index.html</code>. Its look comes from the shared files in <code>hub/</code> (<code>theme.css</code>, <code>tool.css</code>) and <code>export.js</code> (Export PNG). See <code>MAINTAINING.md</code> at the top of the project for how to change it. This guide is <code>tools/choropleth_map/guide.html</code>; its pictures are in <code>tools/choropleth_map/guide/</code> and can be retaken with <code>python hub/guide-screenshots.py choropleth_map</code>.</p>
+  </details>
+</section>
+
+<p class="g-foot">Tools Hub · Choropleth Map guide · Nothing you enter in the tools is stored.</p>
+</div>
+</body>
+</html>

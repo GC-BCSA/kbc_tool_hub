@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZipMap — Series Plotter</title>
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+<link rel="icon" type="image/png" href="../../hub/img/favicon.png" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/png" href="../../hub/img/favicon-white.png" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="../../hub/theme.css">  <!-- shared colors, fonts, buttons, inputs -->
+<link rel="stylesheet" href="../../hub/tool.css">   <!-- shared tool layout -->
+<script src="../../hub/tool.js"></script>            <!-- light/dark mode, hub embedding -->
+<script src="../../hub/export.js"></script>          <!-- shared PNG export dialog -->
+<script src="../../hub/textstyle.js"></script>       <!-- click any chart text to style it -->
+<style>
+/* Styles used only by this tool. The shared look is in hub/theme.css and hub/tool.css. */
+
+</style>
+</head>
+<body>
+
+<header>
+  <div class="tool-brand" data-kbc-hide-embedded>
+    <span class="tool-logo"><img class="logo-for-light" src="../../hub/img/kbc-logo.png" alt="KBC"><img class="logo-for-dark" src="../../hub/img/kbc-logo-white.png" alt="KBC"></span>
+    <div class="logo">ZIP Series Plotter<span>· Tools Hub</span></div>
+    <button class="icon-btn" type="button" data-kbc-theme-toggle></button>
+  </div>
+  <div class="header-controls">
+    <div class="view-tabs">
+      <button class="view-tab active" data-view="us" onclick="setView('us')">US + AK/HI</button>
+      <button class="view-tab" data-view="lower48" onclick="setView('lower48')">Lower 48</button>
+      <button class="view-tab" data-view="world" onclick="setView('world')">World</button>
+    </div>
+    <button class="btn primary" onclick="plotAll()">Plot ZIPs</button>
+    <label class="water-label"><input type="checkbox" id="waterCheck" checked onchange="setWater(this.checked)"> Water</label>
+    <label class="water-label"><input type="checkbox" id="legendCheck" checked onchange="toggleLegend(this.checked)"> Legend</label>
+    <button class="btn" onclick="resetZoom()">Reset view</button>
+    <button class="btn export" onclick="exportPNG()">Export PNG</button>
+  </div>
+</header>
+
+<div class="main">
+  <div class="sidebar">
+    <div class="series-list" id="seriesList"></div>
+    <div class="sidebar-proj" id="projWrap">
+      <span class="proj-label">Projection</span>
+      <select class="proj-select" id="projSelect" onchange="setProjection(this.value)" style="flex:1;width:100%"></select>
+    </div>
+    <div class="sidebar-terr" id="terrWrap">
+      <span class="proj-label">Territory insets</span>
+      <div class="terr-toggles" id="terrToggles"></div>
+    </div>
+    <div class="sidebar-footer">
+      <button class="btn primary" style="flex:1" onclick="addSeries()">+ Add series</button>
+      <button class="btn danger" onclick="clearAll()">Clear all</button>
+    </div>
+  </div>
+
+  <div class="map-area">
+    <svg id="map-svg" data-kbc-text-edit></svg>
+    <div class="map-status" id="mapStatus"></div>
+    <div class="legend-overlay" id="legendOverlay"></div>
+    <div class="loading-overlay" id="loadingOverlay">
+      <div class="spinner"></div>
+      <div class="loading-text">Loading map data…</div>
+    </div>
+  </div>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+// ─── CONSTANTS ───────────────────────────────────────────────────────────────
+const SERIES_COLORS = [
+  '#005B82', // Cobalt
+  '#00A9E0', // Volt
+  '#E37222', // Clay
+  '#FECB00', // Solar
+  '#5A6A71', // Slate
+  '#0F6636', // Meadow
+  '#69BE28', // Leaf
+  '#C3C8C8', // Cloud
+  '#21409A', // DOE Clear Blue
+  '#1A204C', // DOE Cadet Blue
+];
+const MAX_SERIES = 10;
+const MAX_ZIPS = 200;
+const SHAPES = ['circle','square','diamond','triangle','star'];
+
+// ─── US STATES (FIPS → postal, name) ─────────────────────────────────────────
+const US_STATES = {
+  '01':['AL','Alabama'],        '02':['AK','Alaska'],         '04':['AZ','Arizona'],
+  '05':['AR','Arkansas'],       '06':['CA','California'],     '08':['CO','Colorado'],
+  '09':['CT','Connecticut'],    '10':['DE','Delaware'],       '11':['DC','District of Columbia'],
+  '12':['FL','Florida'],        '13':['GA','Georgia'],        '15':['HI','Hawaii'],
+  '16':['ID','Idaho'],          '17':['IL','Illinois'],       '18':['IN','Indiana'],
+  '19':['IA','Iowa'],           '20':['KS','Kansas'],         '21':['KY','Kentucky'],
+  '22':['LA','Louisiana'],      '23':['ME','Maine'],          '24':['MD','Maryland'],
+  '25':['MA','Massachusetts'],  '26':['MI','Michigan'],       '27':['MN','Minnesota'],
+  '28':['MS','Mississippi'],    '29':['MO','Missouri'],       '30':['MT','Montana'],
+  '31':['NE','Nebraska'],       '32':['NV','Nevada'],         '33':['NH','New Hampshire'],
+  '34':['NJ','New Jersey'],     '35':['NM','New Mexico'],     '36':['NY','New York'],
+  '37':['NC','North Carolina'], '38':['ND','North Dakota'],   '39':['OH','Ohio'],
+  '40':['OK','Oklahoma'],       '41':['OR','Oregon'],         '42':['PA','Pennsylvania'],
+  '44':['RI','Rhode Island'],   '45':['SC','South Carolina'], '46':['SD','South Dakota'],
+  '47':['TN','Tennessee'],      '48':['TX','Texas'],          '49':['UT','Utah'],
+  '50':['VT','Vermont'],        '51':['VA','Virginia'],       '53':['WA','Washington'],
+  '54':['WV','West Virginia'],  '55':['WI','Wisconsin'],      '56':['WY','Wyoming'],
+  '60':['AS','American Samoa'], '66':['GU','Guam'],           '69':['MP','Northern Mariana Islands'],
+  '72':['PR','Puerto Rico'],    '78':['VI','U.S. Virgin Islands'],
+};
+// Lookup keyed by normalized FIPS / postal / name → FIPS
+const STATE_LOOKUP = (() => {
+  const m = new Map();
+  const norm = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+  for (const [fips, [postal, name]] of Object.entries(US_STATES)) {
+    m.set(fips, fips);
+    m.set(String(+fips), fips);       // "6" as well as "06"
+    m.set(norm(postal), fips);
+    m.set(norm(name), fips);
+  }
+  m.set('virginislands', '78');
+  m.set('washingtondc', '11');
+  m._norm = norm;
+  return m;
+})();
+
+// ─── US TERRITORY INSETS ─────────────────────────────────────────────────────
+// Shown as framed insets in the US 48+AK/HI view (Albers USA can't project them).
+// box = [x0, y0, x1, y1] in Albers USA units at scale 1, relative to the map
+// center (the 50-state map spans roughly x -0.42…0.36, y -0.22…0.23).
+// Pacific territories sit west of the West Coast; Caribbean ones east of Florida.
+// focus (optional) = [[w,s],[e,n]] lon/lat area to fit instead of the whole
+// territory; anything outside the frame is clipped. MP focuses on its populated
+// southern islands (Saipan, Tinian, Rota) rather than the uninhabited north.
+const TERRITORIES = [
+  { fips: '69', postal: 'MP', box: [-0.475, -0.175, -0.385, -0.055],
+    focus: [[145.05, 14.05], [145.90, 15.30]] },
+  { fips: '66', postal: 'GU', box: [-0.475, -0.040, -0.385,  0.045] },
+  { fips: '60', postal: 'AS', box: [-0.475,  0.060, -0.385,  0.110] },
+  { fips: '78', postal: 'VI', box: [ 0.315,  0.105,  0.385,  0.165] },
+  { fips: '72', postal: 'PR', box: [ 0.265,  0.180,  0.385,  0.232] },
+];
+const TERRITORY_FIPS = new Set(TERRITORIES.map(t => t.fips));
+
+// Zip → zippopotam.us country code. Territory zips only resolve via their own
+// endpoint (e.g. /pr/00601), not /us/.
+function zipCountry(zip) {
+  const p3 = zip.slice(0, 3), n = +zip;
+  if (p3 === '006' || p3 === '007' || p3 === '009') return 'pr';
+  if (p3 === '008') return 'vi';
+  if (n === 96799) return 'as';
+  if (n >= 96910 && n <= 96932) return 'gu';
+  if (n >= 96950 && n <= 96952) return 'mp';
+  return 'us';
+}
+
+function matchState(text) {
+  const key = STATE_LOOKUP._norm(text);
+  return key ? STATE_LOOKUP.get(key) || null : null;
+}
+
+// Parse free text into state FIPS codes. Entries split on commas, semicolons,
+// or newlines; within an entry, words are matched greedily (longest first) so
+// "New York CA 48" works as well as "New York, CA, 48".
+function parseStates(raw) {
+  const found = [], bad = [];
+  for (const chunk of raw.split(/[,;\n]+/)) {
+    const words = chunk.trim().split(/\s+/).filter(Boolean);
+    let i = 0;
+    while (i < words.length) {
+      let hit = null, len = Math.min(4, words.length - i);
+      for (; len > 0; len--) {
+        hit = matchState(words.slice(i, i + len).join(' '));
+        if (hit) break;
+      }
+      if (hit) { found.push(hit); i += len; }
+      else     { bad.push(words[i]); i++; }
+    }
+  }
+  return { fips: [...new Set(found)], bad };
+}
+
+function escapeHTML(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let state = {
+  view: 'us',
+  projection: 'albersUsa',
+  showWater: true,
+  territories: new Set(TERRITORIES.map(t => t.fips)),  // enabled insets
+  series: [],
+  zipDB: null,         // Map<zip, {lat,lon}>
+  geoWorld: null,
+  geoUS: null,
+  seriesCount: 0
+};
+
+// ─── ZIP DATABASE (embedded subset) ──────────────────────────────────────────
+// We'll use the public zippopotam.us API for lookups, batched
+// Actually we embed a lightweight approach: fetch from public CDN zip database
+// We'll use a pre-built approach: load from jsDelivr-hosted CSV
+
+async function loadZipDB() {
+  if (state.zipDB) return state.zipDB;
+  try {
+    const res = await fetch('https://cdn.jsdelivr.net/npm/us-zips/index.json');
+    if (!res.ok) throw new Error('fetch failed');
+    const data = await res.json();
+    // Format: { "54301": { latitude: 44.480778, longitude: -88.016063 }, ... }
+    const db = new Map();
+    for (const [zip, obj] of Object.entries(data)) {
+      db.set(zip, { lat: obj.latitude, lon: obj.longitude });
+    }
+    state.zipDB = db;
+    return db;
+  } catch(e) {
+    state.zipDB = new Map();
+    state.zipDB._useAPI = true;
+    return state.zipDB;
+  }
+}
+
+async function resolveZip(zip) {
+  if (state.zipDB && !state.zipDB._useAPI) {
+    return state.zipDB.get(zip) || null;
+  }
+  // API fallback
+  try {
+    const r = await fetch(`https://api.zippopotam.us/${zipCountry(zip)}/${zip}`);
+    if (!r.ok) return null;
+    const d = await r.json();
+    return { lat: parseFloat(d.places[0].latitude), lon: parseFloat(d.places[0].longitude) };
+  } catch { return null; }
+}
+
+// ─── SERIES MANAGEMENT ───────────────────────────────────────────────────────
+function makeSeries() {
+  const idx = state.series.length;
+  return {
+    id: ++state.seriesCount,
+    name: `Series ${state.seriesCount}`,
+    color: SERIES_COLORS[idx % SERIES_COLORS.length],
+    shape: 'circle',
+    size: 6,
+    pinBorder: true,
+    zipsRaw: '',
+    resolved: [],   // [{zip,lat,lon,ok}]
+    statesRaw: '',
+    states: [],     // resolved FIPS codes
+    statesBad: [],  // unrecognized state entries
+    visible: true
+  };
+}
+
+function addSeries() {
+  if (state.series.length >= MAX_SERIES) {
+    alert(`Maximum ${MAX_SERIES} series allowed.`);
+    return;
+  }
+  state.series.push(makeSeries());
+  renderSidebar();
+}
+
+function removeSeries(id) {
+  state.series = state.series.filter(s => s.id !== id);
+  renderSidebar();
+  renderPins();
+}
+
+function clearAll() {
+  if (!confirm('Clear all series data?')) return;
+  state.series = [];
+  renderSidebar();
+  renderPins();
+}
+
+// ─── SIDEBAR RENDER ───────────────────────────────────────────────────────────
+function renderSidebar() {
+  const el = document.getElementById('seriesList');
+  el.innerHTML = '';
+  state.series.forEach(s => {
+    el.appendChild(buildSeriesCard(s));
+  });
+  if (state.series.length === 0) {
+    el.innerHTML = `<div class="sidebar-empty">No series yet.<br>Click <b>+ Add series</b> to start.</div>`;
+  }
+}
+
+function shapeIcon(shape, color, size=14) {
+  const c = color || '#fff';
+  switch(shape) {
+    case 'circle':   return `<svg width="${size}" height="${size}" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.5" fill="${c}"/></svg>`;
+    case 'square':   return `<svg width="${size}" height="${size}" viewBox="0 0 14 14"><rect x="2" y="2" width="10" height="10" rx="1.5" fill="${c}"/></svg>`;
+    case 'diamond':  return `<svg width="${size}" height="${size}" viewBox="0 0 14 14"><polygon points="7,1 13,7 7,13 1,7" fill="${c}"/></svg>`;
+    case 'triangle': return `<svg width="${size}" height="${size}" viewBox="0 0 14 14"><polygon points="7,1 13.5,13 0.5,13" fill="${c}"/></svg>`;
+    case 'star':     return `<svg width="${size}" height="${size}" viewBox="0 0 14 14"><polygon points="7,0.5 8.6,5.1 13.5,5.1 9.5,7.9 11.1,12.5 7,9.7 2.9,12.5 4.5,7.9 0.5,5.1 5.4,5.1" fill="${c}"/></svg>`;
+  }
+}
+
+function buildSeriesCard(s) {
+  const div = document.createElement('div');
+  div.className = 'series-card';
+  div.id = `sc-${s.id}`;
+
+  const ok = s.resolved.filter(r => r.ok).length;
+  const total = s.resolved.length;
+  const statusStr = (total > 0 ? `<span class="${ok===total?'ok':'err'}">${ok}/${total}</span>` : `<span>${s.zipsRaw.split(/[\s,]+/).filter(z=>z.trim().length===5).length} entered</span>`)
+                  + (s.states.length ? ` <span>· ${s.states.length} st</span>` : '');
+  const statusParts = [];
+  if (total > 0) statusParts.push(`<span class="${ok===total?'ok':'err'}">${ok} plotted, ${total-ok} failed</span>`);
+  if (s.states.length) statusParts.push(`<span class="ok">${s.states.length} state${s.states.length===1?'':'s'} filled</span>`);
+  if (s.statesBad.length) statusParts.push(`<span class="err">Unrecognized: ${escapeHTML(s.statesBad.join(', '))}</span>`);
+
+  div.innerHTML = `
+    <div class="series-header">
+      <div class="series-dot" style="background:${s.color};"></div>
+      <input class="series-name-input" value="${s.name}"
+             onchange="updateSeries(${s.id},'name',this.value)" />
+      <span class="series-count">${statusStr}</span>
+    </div>
+    <div class="series-body">
+      <div class="style-row">
+        <span class="style-label">Color</span>
+        <div class="color-input-wrap">
+          <input type="color" value="${s.color}" id="col-${s.id}"
+                 oninput="updateSeries(${s.id},'color',this.value);document.getElementById('hex-${s.id}').value=this.value;" />
+          <input class="hex-input" id="hex-${s.id}" value="${s.color}" maxlength="7"
+                 onchange="syncColor(${s.id},this.value)" />
+        </div>
+      </div>
+      <div class="style-row">
+        <span class="style-label">Shape</span>
+        <div class="shape-picker">
+          ${SHAPES.map(sh => `<button class="shape-btn${s.shape===sh?' active':''}" title="${sh}" onclick="updateSeries(${s.id},'shape','${sh}');renderSidebar()">${shapeIcon(sh, s.shape===sh?s.color:'#888')}</button>`).join('')}
+        </div>
+      </div>
+      <div class="style-row">
+        <span class="style-label">Size</span>
+        <input type="range" class="size-slider" min="3" max="18" value="${s.size}"
+               oninput="updateSeries(${s.id},'size',+this.value);this.nextElementSibling.textContent=this.value" />
+        <span class="size-val">${s.size}</span>
+      </div>
+      <div class="style-row">
+        <span class="style-label">Border</span>
+        <label class="water-label sm">
+          <input type="checkbox" ${s.pinBorder?'checked':''} onchange="updateSeries(${s.id},'pinBorder',this.checked);renderPins()">
+          <span>${s.pinBorder ? 'On' : 'Off'}</span>
+        </label>
+      </div>
+      <textarea class="zip-input" placeholder="Enter zip codes separated by commas, spaces, or newlines…
+94103, 10001, 60614" onchange="updateSeries(${s.id},'zipsRaw',this.value)">${s.zipsRaw}</textarea>
+      <input class="state-input" placeholder="Whole states: Texas, CA, 36…" value="${escapeHTML(s.statesRaw)}"
+             title="Fill entire states. Enter full names, postal abbreviations, or FIPS codes."
+             onchange="updateSeries(${s.id},'statesRaw',this.value)" />
+      <div class="zip-actions">
+        <div style="display:flex;gap:5px">
+          <button class="btn sm" onclick="toggleVisible(${s.id})">${s.visible?'Hide':'Show'}</button>
+          <button class="btn danger sm" onclick="removeSeries(${s.id})">Delete</button>
+        </div>
+      </div>
+      <div class="zip-status" id="zs-${s.id}">
+        ${statusParts.join('<br>')}
+      </div>
+    </div>
+  `;
+  return div;
+}
+
+function toggleVisible(id) {
+  const s = state.series.find(x => x.id === id);
+  if (s) { s.visible = !s.visible; renderSidebar(); renderPins(); }
+}
+
+function updateSeries(id, key, val) {
+  const s = state.series.find(x => x.id === id);
+  if (s) s[key] = val;
+}
+
+function syncColor(id, val) {
+  if (/^#[0-9a-fA-F]{6}$/.test(val)) {
+    updateSeries(id, 'color', val);
+    const cp = document.getElementById(`col-${id}`);
+    if (cp) cp.value = val;
+    renderSidebar();
+  }
+}
+
+// ─── PROJECTION CATALOG ──────────────────────────────────────────────────────
+// Each entry: { label, fn, views[] }  views = which map views it's valid for
+const PROJECTIONS = [
+  { id: 'albersUsa',       label: 'Albers USA',          fn: () => d3.geoAlbersUsa(),                                                          views: ['us'] },
+  { id: 'albers',          label: 'Albers',               fn: () => d3.geoAlbers(),                                                             views: ['lower48'] },
+  { id: 'conicConformal',  label: 'Lambert Conformal',    fn: () => d3.geoConicConformal().parallels([29.5,45.5]).rotate([96,0]),                views: ['lower48','world'] },
+  { id: 'conicEquidist',   label: 'Conic Equidistant',    fn: () => d3.geoConicEquidistant().parallels([29.5,45.5]).rotate([96,0]),              views: ['lower48','world'] },
+  { id: 'mercator',        label: 'Mercator',             fn: () => d3.geoMercator(),                                                           views: ['lower48','world'] },
+  { id: 'transverseMerc',  label: 'Transverse Mercator',  fn: () => d3.geoTransverseMercator(),                                                 views: ['lower48','world'] },
+  { id: 'equalEarth',      label: 'Equal Earth',          fn: () => d3.geoEqualEarth(),                                                         views: ['lower48','world'] },
+  { id: 'naturalEarth1',   label: 'Natural Earth',        fn: () => d3.geoNaturalEarth1(),                                                      views: ['lower48','world'] },
+  { id: 'azimuthalEqArea', label: 'Azimuthal Equal-Area', fn: () => d3.geoAzimuthalEqualArea(),                                                 views: ['lower48','world'] },
+  { id: 'orthographic',    label: 'Orthographic',         fn: () => d3.geoOrthographic(),                                                       views: ['lower48','world'] },
+  { id: 'stereographic',   label: 'Stereographic',        fn: () => d3.geoStereographic(),                                                      views: ['lower48','world'] },
+  { id: 'mollweide',       label: 'Mollweide',            fn: () => d3.geoMollweide ? d3.geoMollweide() : d3.geoEqualEarth(),                   views: ['world'] },
+  { id: 'winkelTripel',    label: 'Winkel Tripel',        fn: () => d3.geoWinkel3 ? d3.geoWinkel3() : d3.geoNaturalEarth1(),                   views: ['world'] },
+  { id: 'robinson',        label: 'Robinson',             fn: () => d3.geoRobinson ? d3.geoRobinson() : d3.geoNaturalEarth1(),                  views: ['world'] },
+];
+
+// Default projection per view
+const VIEW_DEFAULT_PROJ = { us: 'albersUsa', lower48: 'albers', world: 'naturalEarth1' };
+
+// ─── MAP SETUP ───────────────────────────────────────────────────────────────
+const svg = d3.select('#map-svg');
+let mapG, projection, pathFn;
+let worldTopo, usTopo;
+let zoomBehavior, zoomG;
+let insetProjs = new Map();   // fips → {proj, path, bounds} for territory insets (US view)
+
+function renderTerritoryToggles() {
+  document.getElementById('terrToggles').innerHTML = TERRITORIES.map(t => {
+    const on = state.territories.has(t.fips);
+    return `<label class="terr-chip${on ? ' on' : ''}" title="${US_STATES[t.fips][1]}">
+      <input type="checkbox"${on ? ' checked' : ''} onchange="setTerritory('${t.fips}', this.checked)">${t.postal}</label>`;
+  }).join('');
+}
+
+function setTerritory(fips, on) {
+  if (on) state.territories.add(fips); else state.territories.delete(fips);
+  renderTerritoryToggles();
+  if (worldTopo && usTopo) buildMap();
+}
+
+// Project a lon/lat in the current view, routing territory points to their inset.
+function projectPoint(lon, lat) {
+  for (const ip of insetProjs.values()) {
+    const [[w, s], [e, n]] = ip.bounds;
+    if (lon >= w - 0.5 && lon <= e + 0.5 && lat >= s - 0.5 && lat <= n + 0.5) {
+      const xy = ip.proj([lon, lat]);
+      const [fx0, fy0, fx1, fy1] = ip.frame;
+      return xy[0] >= fx0 && xy[0] <= fx1 && xy[1] >= fy0 && xy[1] <= fy1 ? xy : null;
+    }
+  }
+  return projection([lon, lat]);
+}
+
+function featurePath(feat) {
+  const ip = insetProjs.get(feat.id);
+  return ip ? ip.path(feat) : pathFn(feat);
+}
+
+function updateProjDropdown() {
+  const sel = document.getElementById('projSelect');
+  const wrap = document.getElementById('projWrap');
+  document.getElementById('terrWrap').style.display = state.view === 'us' ? 'flex' : 'none';
+  if (state.view === 'us') {
+    state.projection = 'albersUsa';
+    wrap.style.display = 'none';
+    return;
+  }
+  wrap.style.display = 'flex';
+  const available = PROJECTIONS.filter(p => p.views.includes(state.view));
+  sel.innerHTML = available.map(p =>
+    `<option value="${p.id}"${p.id === state.projection ? ' selected' : ''}>${p.label}</option>`
+  ).join('');
+  if (!available.find(p => p.id === state.projection)) {
+    state.projection = VIEW_DEFAULT_PROJ[state.view];
+    sel.value = state.projection;
+  }
+}
+
+function setProjection(id) {
+  state.projection = id;
+  if (worldTopo && usTopo) buildMap();
+}
+
+function getProjectionFn() {
+  const p = PROJECTIONS.find(p => p.id === state.projection);
+  return p ? p.fn() : d3.geoNaturalEarth1();
+}
+
+async function initMap() {
+  document.getElementById('loadingOverlay').classList.remove('hidden');
+  try {
+    [worldTopo, usTopo] = await Promise.all([
+      fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json').then(r=>r.json()),
+      fetch('https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json').then(r=>r.json())
+    ]);
+    loadZipDB();
+    updateProjDropdown();
+    buildMap();
+  } catch(e) {
+    document.querySelector('.loading-text').textContent = 'Could not load map data. Check your internet connection.';
+    console.error(e);
+  }
+  document.getElementById('loadingOverlay').classList.add('hidden');
+}
+
+function buildMap() {
+  const svgEl = document.getElementById('map-svg');
+  const W = svgEl.clientWidth || 900;
+  const H = svgEl.clientHeight || 600;
+  const isWorld = state.view === 'world';
+  const oceanColor = isWorld ? '#2a3f52' : '#c8d8e8';
+
+  svg.selectAll('*').remove();
+
+  // Ocean background rect — toggled by water checkbox
+  svg.append('rect').attr('class','ocean-rect')
+     .attr('width', W).attr('height', H)
+     .attr('fill', oceanColor)
+     .attr('opacity', state.showWater ? 1 : 0);
+
+  // Single zoomable group containing both map and pins
+  zoomG = svg.append('g').attr('class', 'zoom-g');
+  mapG  = zoomG.append('g').attr('class', 'map-g');
+  zoomG.append('g').attr('class', 'states-fill-g');
+  zoomG.append('g').attr('class', 'pins-g');
+
+  let proj = getProjectionFn();
+  insetProjs = new Map();
+
+  if (state.view === 'world') {
+    const sphere = {type:'Sphere'};
+    try { proj.fitSize([W, H], sphere); } catch(e) {
+      proj.fitSize([W*0.9, H*0.9], topojson.feature(worldTopo, worldTopo.objects.countries));
+      proj.translate([W/2, H/2]);
+    }
+    mapG.append('path').datum(sphere)
+       .attr('class','sphere-bg')
+       .attr('fill', oceanColor)
+       .attr('opacity', state.showWater ? 1 : 0)
+       .attr('d', d3.geoPath(proj));
+    const countries = topojson.feature(worldTopo, worldTopo.objects.countries).features;
+    mapG.selectAll('path.country').data(countries).enter().append('path').attr('class','country')
+        .attr('d', d3.geoPath(proj))
+        .attr('fill','#EAEAEA').attr('stroke','#979797').attr('stroke-width',0.5);
+    const usStates = topojson.feature(usTopo, usTopo.objects.states).features;
+    mapG.selectAll('path.us-state').data(usStates).enter().append('path').attr('class','us-state')
+        .attr('d', d3.geoPath(proj))
+        .attr('fill','#EAEAEA').attr('stroke','#979797').attr('stroke-width',0.3);
+
+  } else if (state.view === 'us') {
+    const pad = Math.min(W, H) * 0.04;
+    const allFeat = topojson.feature(usTopo, usTopo.objects.states).features;
+    const stateFeatures = allFeat.filter(f => !TERRITORY_FIPS.has(f.id));
+    const insets = TERRITORIES.filter(t => state.territories.has(t.fips));
+
+    // Fit the 50 states plus every enabled inset box into the viewport
+    proj.scale(1).translate([0, 0]);
+    let [[x0, y0], [x1, y1]] = d3.geoPath(proj).bounds({type:'FeatureCollection', features: stateFeatures});
+    insets.forEach(({box}) => {
+      x0 = Math.min(x0, box[0]); y0 = Math.min(y0, box[1]);
+      x1 = Math.max(x1, box[2]); y1 = Math.max(y1, box[3]);
+    });
+    const k = Math.min((W - 2*pad) / (x1 - x0), (H - 2*pad) / (y1 - y0));
+    const tx = W/2 - k * (x0 + x1) / 2;
+    const ty = H/2 - k * (y0 + y1) / 2;
+    proj.scale(k).translate([tx, ty]);
+
+    mapG.selectAll('path.state').data(stateFeatures).enter().append('path').attr('class','state')
+        .attr('d', d3.geoPath(proj))
+        .attr('fill','#EAEAEA').attr('stroke','#979797').attr('stroke-width',0.7);
+
+    // Territory insets: framed box, own Mercator fitted to the territory, label
+    const insetG = mapG.append('g').attr('class','insets-g');
+    const fontSize = Math.max(8, Math.min(12, k * 0.0075));
+    insets.forEach(t => {
+      const feat = allFeat.find(f => f.id === t.fips);
+      if (!feat) return;
+      const bx0 = tx + k*t.box[0], by0 = ty + k*t.box[1];
+      const bx1 = tx + k*t.box[2], by1 = ty + k*t.box[3];
+      const ip = Math.min(bx1 - bx0, by1 - by0) * 0.15;
+      const fitTo = t.focus ? {type:'MultiPoint', coordinates: t.focus} : feat;
+      const p = d3.geoMercator()
+        .fitExtent([[bx0 + ip, by0 + ip + fontSize*0.6], [bx1 - ip, by1 - ip]], fitTo)
+        .clipExtent([[bx0, by0], [bx1, by1]]);
+      const path = d3.geoPath(p);
+      insetG.append('rect')
+        .attr('x', bx0).attr('y', by0).attr('width', bx1 - bx0).attr('height', by1 - by0)
+        .attr('fill', 'none').attr('stroke', '#979797').attr('stroke-width', 0.7);
+      insetG.append('path').datum(feat).attr('class','state')
+        .attr('d', path)
+        .attr('fill','#EAEAEA').attr('stroke','#979797').attr('stroke-width',0.7);
+      insetG.append('text')
+        .attr('x', bx0 + 4).attr('y', by0 + fontSize + 2)
+        .attr('font-family', 'Arial, sans-serif').attr('font-size', fontSize)
+        .attr('fill', '#5A6A71').text(t.postal);
+      insetProjs.set(t.fips, { proj: p, path, bounds: d3.geoBounds(feat), frame: [bx0, by0, bx1, by1] });
+    });
+
+  } else {
+    const stFeat = topojson.feature(usTopo, usTopo.objects.states).features
+                           .filter(f => f.id !== '02' && f.id !== '15');
+    const fc = {type:'FeatureCollection', features: stFeat};
+    const pad = Math.min(W, H) * 0.04;
+    const tempProj = proj.scale(1).translate([0, 0]);
+    const tempPath = d3.geoPath(tempProj);
+    const [[x0, y0], [x1, y1]] = tempPath.bounds(fc);
+    const availW = W - pad * 2;
+    const availH = H - pad * 2;
+    const scale = Math.min(availW / (x1 - x0), availH / (y1 - y0));
+    const tx = pad + (availW - scale * (x1 - x0)) / 2 - scale * x0;
+    const ty = pad + (availH - scale * (y1 - y0)) / 2 - scale * y0;
+    proj.scale(scale).translate([tx, ty]);
+    mapG.selectAll('path.state').data(stFeat).enter().append('path').attr('class','state')
+        .attr('d', d3.geoPath(proj))
+        .attr('fill','#EAEAEA').attr('stroke','#979797').attr('stroke-width',0.7);
+  }
+
+  projection = proj;
+  pathFn = d3.geoPath(projection);
+
+  // ── D3 ZOOM ──────────────────────────────────────────────────────────────
+  zoomBehavior = d3.zoom()
+    .scaleExtent([0.5, 200])
+    .on('zoom', (event) => {
+      zoomG.attr('transform', event.transform);
+    });
+  svg.call(zoomBehavior);
+  // The map was rebuilt untransformed, so clear any zoom state left on the svg
+  svg.call(zoomBehavior.transform, d3.zoomIdentity);
+  // Don't double-count middle-click drag
+  svg.on('dblclick.zoom', null);
+
+  renderPins();
+  const projLabel = PROJECTIONS.find(p => p.id === state.projection)?.label || state.projection;
+  document.getElementById('mapStatus').textContent =
+    `${state.view.toUpperCase()} · ${projLabel.toUpperCase()} · scroll/drag to navigate`;
+}
+
+function resetZoom() {
+  if (zoomBehavior) svg.transition().duration(400).call(zoomBehavior.transform, d3.zoomIdentity);
+}
+
+function setWater(on) {
+  state.showWater = on;
+  svg.select('rect.ocean-rect').attr('opacity', on ? 1 : 0);
+  svg.select('path.sphere-bg').attr('opacity', on ? 1 : 0);
+}
+
+// ─── PLOTTING ────────────────────────────────────────────────────────────────
+async function plotAll() {
+  await loadZipDB();
+  const overlay = document.getElementById('loadingOverlay');
+  document.querySelector('.loading-text').textContent = 'Looking up ZIP codes…';
+  overlay.classList.remove('hidden');
+
+  for (const s of state.series) {
+    const zips = s.zipsRaw.split(/[\s,\n]+/).map(z=>z.trim().replace(/\D/g,'')).filter(z=>z.length===5);
+    const unique = [...new Set(zips)].slice(0, MAX_ZIPS);
+    const st = parseStates(s.statesRaw || '');
+    s.states = st.fips;
+    s.statesBad = st.bad;
+    s.resolved = [];
+    for (const z of unique) {
+      const loc = await resolveZip(z);
+      s.resolved.push({zip: z, lat: loc?.lat, lon: loc?.lon, ok: !!loc});
+    }
+    // Update status
+    const ok = s.resolved.filter(r=>r.ok).length;
+    const total = s.resolved.length;
+    const zs = document.getElementById(`zs-${s.id}`);
+    if (zs && total > 0) zs.innerHTML = `<span class="${ok===total?'ok':'err'}">${ok} plotted, ${total-ok} failed</span>`;
+  }
+
+  overlay.classList.add('hidden');
+  renderSidebar();
+  renderPins();
+}
+
+function renderPins() {
+  if (!projection) return;
+  const pinsG = zoomG ? zoomG.select('.pins-g') : svg.select('.pins-g');
+  if (pinsG.empty()) return;
+  pinsG.selectAll('*').remove();
+
+  const tooltip = document.getElementById('tooltip');
+
+  // ── Whole-state fills (drawn beneath all pins; later series paint on top) ──
+  const fillG = zoomG.select('.states-fill-g');
+  fillG.selectAll('*').remove();
+  const stateFeatById = new Map(
+    topojson.feature(usTopo, usTopo.objects.states).features.map(f => [f.id, f])
+  );
+  state.series.filter(s => s.visible).forEach(s => {
+    s.states.forEach(fips => {
+      if (state.view === 'lower48' && (fips === '02' || fips === '15')) return;
+      const feat = stateFeatById.get(fips);
+      if (!feat) return;
+      const d = featurePath(feat);
+      if (!d) return;
+      fillG.append('path')
+        .attr('d', d)
+        .attr('fill', s.color)
+        .attr('fill-opacity', 0.75)
+        .attr('stroke', '#979797')
+        .attr('stroke-width', state.view === 'world' ? 0.3 : 0.7)
+        .on('mouseover', () => {
+          tooltip.style.display = 'block';
+          tooltip.innerHTML = `<span style="color:${s.color}">${escapeHTML(s.name)}</span> · ${US_STATES[fips][1]}`;
+        }).on('mousemove', (event) => {
+          tooltip.style.left = (event.clientX + 14) + 'px';
+          tooltip.style.top  = (event.clientY - 8) + 'px';
+        }).on('mouseout', () => { tooltip.style.display = 'none'; });
+    });
+  });
+
+  state.series.filter(s => s.visible).forEach(s => {
+    s.resolved.filter(r => r.ok).forEach(r => {
+      let xy;
+      try { xy = projectPoint(r.lon, r.lat); } catch(e) { return; }
+      if (!xy) return;
+
+      const g = pinsG.append('g')
+        .attr('transform', `translate(${xy[0]},${xy[1]})`)
+        .style('cursor','pointer');
+
+      drawPin(g, s.shape, s.size, s.color, s.pinBorder);
+
+      g.on('mouseover', function(event) {
+        tooltip.style.display = 'block';
+        tooltip.innerHTML = `<span style="color:${s.color}">${s.name}</span> · ${r.zip}`;
+      }).on('mousemove', function(event) {
+        tooltip.style.left = (event.clientX + 14) + 'px';
+        tooltip.style.top  = (event.clientY - 8) + 'px';
+      }).on('mouseout', function() {
+        tooltip.style.display = 'none';
+      });
+    });
+  });
+  renderLegend();
+}
+
+function drawPin(g, shape, size, color, pinBorder) {
+  const r = size / 2;
+  const sw = pinBorder ? 0.8 : 0;
+  const sc = pinBorder ? 'rgba(0,0,0,0.3)' : 'none';
+  switch(shape) {
+    case 'circle':
+      g.append('circle').attr('r', r).attr('fill', color).attr('stroke', sc).attr('stroke-width', sw);
+      break;
+    case 'square':
+      g.append('rect').attr('x',-r).attr('y',-r).attr('width',size).attr('height',size).attr('rx',1)
+       .attr('fill',color).attr('stroke', sc).attr('stroke-width', sw);
+      break;
+    case 'diamond':
+      g.append('polygon').attr('points',`0,${-r} ${r},0 0,${r} ${-r},0`)
+       .attr('fill',color).attr('stroke', sc).attr('stroke-width', sw);
+      break;
+    case 'triangle':
+      g.append('polygon').attr('points',`0,${-r} ${r},${r} ${-r},${r}`)
+       .attr('fill',color).attr('stroke', sc).attr('stroke-width', sw);
+      break;
+    case 'star': {
+      const pts = [];
+      for(let i=0;i<10;i++){
+        const a = (i*Math.PI/5) - Math.PI/2;
+        const rad = i%2===0 ? r : r*0.45;
+        pts.push(`${Math.cos(a)*rad},${Math.sin(a)*rad}`);
+      }
+      g.append('polygon').attr('points',pts.join(' '))
+       .attr('fill',color).attr('stroke', sc).attr('stroke-width', sw);
+      break;
+    }
+  }
+}
+
+// ─── VIEW SWITCHING ───────────────────────────────────────────────────────────
+function setView(v) {
+  state.view = v;
+  document.querySelectorAll('.view-tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.view === v);
+  });
+  // Reset to the default projection for this view, then refresh dropdown
+  state.projection = VIEW_DEFAULT_PROJ[v];
+  updateProjDropdown();
+  if (worldTopo && usTopo) buildMap();
+}
+
+// ─── EXPORT PNG ───────────────────────────────────────────────────────────────
+// Export PNG: shared dialog (aspect ratio, background, position) in hub/export.js.
+// The whole map view is exported. "Solid" uses the water colour (or the dark
+// stage colour when water is off); "Transparent" also hides the water.
+function exportPNG() {
+  KBCExport.open({
+    svg: document.getElementById('map-svg'),
+    name: `zipmap_${state.view}_${state.projection}`,
+    crop: false,
+    background: state.showWater ? (state.view === 'world' ? '#2a3f52' : '#c8d8e8') : '#1c2733',
+    prepare: function (clone, transparent) {
+      if (state.showWater && !transparent) return;
+      const r = clone.querySelector('rect.ocean-rect');  if (r) r.setAttribute('opacity', '0');
+      const sp = clone.querySelector('path.sphere-bg'); if (sp) sp.setAttribute('opacity', '0');
+    }
+  });
+}
+
+// ─── RESIZE ───────────────────────────────────────────────────────────────────
+let resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => { if(worldTopo && usTopo) buildMap(); }, 150);
+});
+
+
+// ─── LEGEND ───────────────────────────────────────────────────────────────────
+function toggleLegend(on) {
+  const el = document.getElementById('legendOverlay');
+  if (on) { el.classList.remove('hidden'); renderLegend(); }
+  else el.classList.add('hidden');
+}
+
+function renderLegend() {
+  const el = document.getElementById('legendOverlay');
+  if (!document.getElementById('legendCheck').checked) return;
+  const visible = state.series.filter(s => s.visible && (s.resolved.some(r => r.ok) || s.states.length));
+  if (visible.length === 0) { el.classList.add('hidden'); return; }
+  el.classList.remove('hidden');
+  el.innerHTML = `<div class="legend-title">Legend</div>` +
+    visible.map(s => `
+      <div class="legend-item">
+        <div class="legend-pin">${s.resolved.some(r => r.ok)
+          ? legendPinSVG(s.shape, s.size > 10 ? 10 : s.size, s.color, s.pinBorder)
+          : `<svg width="14" height="14" viewBox="0 0 14 14"><rect x="1" y="1" width="12" height="12" rx="2" fill="${s.color}" fill-opacity="0.75" stroke="#979797" stroke-width="0.8"/></svg>`}</div>
+        <span style="overflow:hidden;text-overflow:ellipsis">${s.name}</span>
+      </div>`).join('');
+}
+
+function legendPinSVG(shape, size, color, border) {
+  const r = size / 2;
+  const sw = border ? 0.8 : 0;
+  const sc = border ? 'rgba(0,0,0,0.4)' : 'none';
+  const cx = 7, cy = 7;
+  switch(shape) {
+    case 'circle':
+      return `<svg width="14" height="14" viewBox="0 0 14 14"><circle cx="${cx}" cy="${cy}" r="${r}" fill="${color}" stroke="${sc}" stroke-width="${sw}"/></svg>`;
+    case 'square':
+      return `<svg width="14" height="14" viewBox="0 0 14 14"><rect x="${cx-r}" y="${cy-r}" width="${size}" height="${size}" rx="1" fill="${color}" stroke="${sc}" stroke-width="${sw}"/></svg>`;
+    case 'diamond':
+      return `<svg width="14" height="14" viewBox="0 0 14 14"><polygon points="${cx},${cy-r} ${cx+r},${cy} ${cx},${cy+r} ${cx-r},${cy}" fill="${color}" stroke="${sc}" stroke-width="${sw}"/></svg>`;
+    case 'triangle':
+      return `<svg width="14" height="14" viewBox="0 0 14 14"><polygon points="${cx},${cy-r} ${cx+r},${cy+r} ${cx-r},${cy+r}" fill="${color}" stroke="${sc}" stroke-width="${sw}"/></svg>`;
+    case 'star': {
+      const pts = [];
+      for(let i=0;i<10;i++){
+        const a = (i*Math.PI/5)-Math.PI/2;
+        const rad = i%2===0 ? r : r*0.45;
+        pts.push(`${cx+Math.cos(a)*rad},${cy+Math.sin(a)*rad}`);
+      }
+      return `<svg width="14" height="14" viewBox="0 0 14 14"><polygon points="${pts.join(' ')}" fill="${color}" stroke="${sc}" stroke-width="${sw}"/></svg>`;
+    }
+  }
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+addSeries();   // Start with one series
+renderTerritoryToggles();
+initMap();
+</script>
+</body>
+</html>

@@ -1,0 +1,234 @@
+/* ==========================================================================
+   KBC TOOLS: SHARED THEME  (glass style)
+   --------------------------------------------------------------------------
+   Used by BOTH the hub (index.html) and every tool (every tools/<folder>/index.html).
+   Change a value here and it changes everywhere.
+
+   Frosted-glass panels floating over a soft color backdrop.
+   All colors, radii and blur settings are the variables directly below:
+     :root                     -> dark mode (default)
+     :root[data-theme="light"] -> light mode
+   To change the accent color, edit --accent-rgb / --accent / --accent-hi /
+   --on-accent in BOTH blocks.
+
+   Contents: design tokens, base reset, backdrop (.scene), glass panels
+   (.glass), .dot-label, buttons (.pill, .btn, .icon-btn) and form controls.
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --font: 'Outfit', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
+  color-scheme: dark;
+  --fg: 255 255 255;                 /* foreground as "R G B" for rgb(var(--fg) / alpha) */
+  --bg: #12161e;
+  --text: #ffffff;
+  --text-2: rgb(var(--fg) / .78);
+  --text-3: rgb(var(--fg) / .56);
+  --text-4: rgb(var(--fg) / .36);
+  --inverse: rgb(255 255 255 / .92);
+  --on-inverse: #151820;
+  --highlight: rgb(255 255 255 / .12);
+
+  --glass: rgba(22, 26, 34, .38);
+  --glass-strong: rgba(16, 19, 26, .62);
+  --glass-solid: rgba(14, 16, 22, .86);
+  --glass-inner: rgb(var(--fg) / .06);
+  --line: rgb(var(--fg) / .14);
+  --line-2: rgb(var(--fg) / .08);
+  --blur: blur(26px) saturate(150%);
+
+  /* Accent: light blue */
+  --accent-rgb: 108 201 242;
+  --accent: #6cc9f2;
+  --accent-hi: #9adcf8;              /* accent used as text */
+  --accent-soft: rgb(var(--accent-rgb) / .18);
+  --on-accent: #062233;              /* text on an accent-filled button */
+  --sage: #93e0b0;
+  --amber: #ffc76a;
+  --rose: #ff8f84;
+  --option-bg: #1d222c;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='white' stroke-opacity='.7' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+
+  /* Backdrop behind the glass */
+  --scene:
+    radial-gradient(ellipse 60% 55% at 12% 8%, rgb(var(--accent-rgb) / .26), transparent 70%),
+    radial-gradient(ellipse 55% 60% at 92% 18%, rgba(33, 64, 154, .55), transparent 70%),
+    radial-gradient(ellipse 70% 50% at 60% 105%, rgba(0, 169, 224, .20), transparent 70%),
+    radial-gradient(ellipse 40% 40% at 35% 60%, rgba(33, 64, 154, .22), transparent 70%);
+  --scene-dots: rgb(var(--fg) / .07);
+
+  --r-xl: 32px;
+  --r-lg: 24px;
+  --r-md: 16px;
+  --r-sm: 12px;
+  --pill: 999px;
+
+  --shadow: 0 24px 60px -24px rgba(0, 0, 0, .55);
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --gutter: clamp(14px, 2vw, 28px);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --fg: 20 24 33;
+  --bg: #eeece6;
+  --text: #141821;
+  --inverse: #1b1f27;
+  --on-inverse: #ffffff;
+  --highlight: rgb(255 255 255 / .7);
+  --glass: rgba(255, 255, 255, .56);
+  --glass-strong: rgba(255, 255, 255, .74);
+  --glass-solid: rgba(252, 251, 249, .96);
+  --shadow: 0 24px 60px -30px rgba(30, 36, 52, .38);
+  --accent: #5cc3f0;
+  --accent-hi: #0a7bb0;
+  --sage: #1f8556;
+  --amber: #a56800;
+  --rose: #c4433a;
+  --option-bg: #ffffff;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23141821' stroke-opacity='.6' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  --scene:
+    radial-gradient(ellipse 60% 55% at 12% 8%, rgb(var(--accent-rgb) / .38), transparent 70%),
+    radial-gradient(ellipse 55% 60% at 92% 18%, rgba(33, 64, 154, .16), transparent 70%),
+    radial-gradient(ellipse 70% 50% at 60% 105%, rgba(0, 169, 224, .20), transparent 70%);
+  --scene-dots: rgb(var(--fg) / .06);
+}
+
+/* ── Base ────────────────────────────────────────────────────────────── */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; }
+::selection { background: var(--accent); color: var(--on-accent); }
+:focus-visible { outline: 2px solid var(--accent-hi); outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+/* ── Backdrop ────────────────────────────────────────────────────────── */
+.scene {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background: var(--scene), var(--bg);
+}
+.scene::after {
+  content: ''; position: absolute; inset: 0;
+  background-image: radial-gradient(var(--scene-dots) 1px, transparent 1.4px);
+  background-size: 26px 26px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 40%, #000 0%, transparent 80%);
+  mask-image: radial-gradient(ellipse at 50% 40%, #000 0%, transparent 80%);
+}
+
+/* ── Glass primitives ────────────────────────────────────────────────── */
+.glass {
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow), inset 0 1px 0 var(--highlight);
+}
+.glass.strong { background: var(--glass-strong); }
+
+/* Small label with a half-filled accent dot */
+.dot-label { display: inline-flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 500; color: var(--text-2); }
+.dot-label::before {
+  content: ''; width: 10px; height: 10px; border-radius: 50%; flex: none;
+  background: linear-gradient(90deg, var(--accent) 50%, transparent 50%);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+
+/* Buttons */
+.pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 40px; padding: 0 18px; border-radius: var(--pill);
+  border: 1px solid var(--line); color: var(--text-2);
+  background: rgb(var(--fg) / .06);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  font-size: 14px; white-space: nowrap; transition: background .2s, color .2s;
+}
+.pill:hover { background: rgb(var(--fg) / .14); color: var(--text); }
+.pill svg { width: 16px; height: 16px; flex: none; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 40px; padding: 0 20px; border-radius: var(--pill);
+  background: rgb(var(--fg) / .1); border: 1px solid var(--line); color: var(--text);
+  font-size: 14px; font-weight: 500; white-space: nowrap; transition: background .2s, transform .1s, opacity .2s;
+}
+.btn:hover { background: rgb(var(--fg) / .18); }
+.btn:active { transform: translateY(1px); }
+.btn svg { width: 16px; height: 16px; flex: none; }
+.btn.primary { background: var(--accent); color: var(--on-accent); border-color: transparent; box-shadow: 0 10px 28px -10px rgb(var(--accent-rgb) / .8); }
+.btn.primary:hover { background: var(--accent-hi); }
+:root[data-theme="light"] .btn.primary:hover { background: #7fd2f5; }
+.btn.light { background: var(--inverse); color: var(--on-inverse); border-color: transparent; }
+.btn.light:hover { opacity: .9; }
+.btn.sm { height: 34px; padding: 0 14px; font-size: 13px; }
+
+.icon-btn {
+  width: 40px; height: 40px; border-radius: 50%; display: inline-grid; place-items: center; flex: none;
+  border: 1px solid var(--line); background: rgb(var(--fg) / .06); color: var(--text-2);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); transition: background .2s, color .2s;
+}
+.icon-btn:hover { background: rgb(var(--fg) / .16); color: var(--text); }
+.icon-btn svg { width: 18px; height: 18px; }
+
+/* ── Form controls ───────────────────────────────────────────────────── */
+.input, textarea, select,
+input[type=text], input[type=number] {
+  font: inherit; color: var(--text);
+  background: rgb(var(--fg) / .08); border: 1px solid var(--line); border-radius: var(--r-sm);
+  outline: none; transition: border-color .2s, background .2s;
+}
+textarea { font-family: var(--mono); font-size: 12.5px; line-height: 1.6; padding: 12px 14px; resize: vertical; width: 100%; }
+select {
+  height: 38px; padding: 0 36px 0 14px; cursor: pointer; font-size: 13.5px;
+  appearance: none; -webkit-appearance: none;
+  background-image: var(--chevron); background-repeat: no-repeat; background-position: right 13px center;
+}
+select option { background: var(--option-bg); color: var(--text); }
+input[type=text], input[type=number] { height: 38px; padding: 0 12px; font-size: 13.5px; }
+.input:focus, textarea:focus, select:focus, input[type=text]:focus, input[type=number]:focus {
+  border-color: rgb(var(--accent-rgb) / .7); background-color: rgb(var(--fg) / .12);
+}
+::placeholder { color: var(--text-4); }
+
+/* Range sliders: light-blue track, white thumb */
+input[type=range] { -webkit-appearance: none; appearance: none; height: 22px; background: transparent; cursor: pointer; accent-color: var(--accent); }
+input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 99px; background: rgb(var(--fg) / .16); }
+input[type=range]::-moz-range-track { height: 6px; border-radius: 99px; background: rgb(var(--fg) / .16); }
+input[type=range]::-moz-range-progress { height: 6px; border-radius: 99px; background: var(--accent); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -6px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 2px 8px rgba(0,0,0,.35), 0 0 0 4px var(--accent-soft); }
+input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 2px 8px rgba(0,0,0,.35), 0 0 0 4px var(--accent-soft); }
+
+/* Checkboxes as small switches */
+input[type=checkbox] {
+  -webkit-appearance: none; appearance: none; flex: none; cursor: pointer; margin: 0;
+  width: 32px; height: 20px; border-radius: 99px; position: relative;
+  background: radial-gradient(circle at 10px 50%, #fff 6.5px, transparent 7px), rgb(var(--fg) / .2);
+  transition: background .2s;
+}
+input[type=checkbox]:checked { background: radial-gradient(circle at 22px 50%, #fff 6.5px, transparent 7px), var(--accent); }
+
+input[type=color] {
+  -webkit-appearance: none; appearance: none; width: 38px; height: 38px; padding: 4px; flex: none;
+  border-radius: var(--r-sm); border: 1px solid var(--line); background: rgb(var(--fg) / .08); cursor: pointer;
+}
+input[type=color]::-webkit-color-swatch-wrapper { padding: 0; }
+input[type=color]::-webkit-color-swatch { border: 0; border-radius: 8px; }
+input[type=color]::-moz-color-swatch { border: 0; border-radius: 8px; }
+
+/* Thin scrollbars */
+* { scrollbar-width: thin; scrollbar-color: rgb(var(--fg) / .25) transparent; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgb(var(--fg) / .22); border-radius: 3px; }

@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sankey — Flow Diagram Builder</title>
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-sankey@0.12.3/dist/d3-sankey.min.js"></script>
+<link rel="icon" type="image/png" href="../../hub/img/favicon.png" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/png" href="../../hub/img/favicon-white.png" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="../../hub/theme.css">  <!-- shared colors, fonts, buttons, inputs -->
+<link rel="stylesheet" href="../../hub/tool.css">   <!-- shared tool layout -->
+<script src="../../hub/tool.js"></script>            <!-- light/dark mode, hub embedding -->
+<script src="../../hub/export.js"></script>          <!-- shared PNG export dialog -->
+<script src="../../hub/textstyle.js"></script>       <!-- click any chart text to style it -->
+<style>
+/* Styles used only by this tool. The shared look is in hub/theme.css and hub/tool.css. */
+
+</style>
+</head>
+<body>
+<header>
+  <div class="tool-brand" data-kbc-hide-embedded>
+    <span class="tool-logo"><img class="logo-for-light" src="../../hub/img/kbc-logo.png" alt="KBC"><img class="logo-for-dark" src="../../hub/img/kbc-logo-white.png" alt="KBC"></span>
+    <div class="logo">Sankey Diagram<span>· Tools Hub</span></div>
+    <button class="icon-btn" type="button" data-kbc-theme-toggle></button>
+  </div>
+  <div class="header-actions">
+    <button class="hbtn primary" onclick="renderChart()">Render</button>
+    <button class="hbtn ghost" onclick="resetView()">Reset view</button>
+    <button class="hbtn green" onclick="exportPNG()">Export PNG</button>
+  </div>
+</header>
+<div class="main">
+  <div class="sidebar">
+    <div class="sidebar-body">
+      <div class="label">CSV data</div>
+      <textarea id="csvInput" data-kbc-prefill rows="16" placeholder="level1,level2,level3,level4,level5,level6,value
+Budget,Salaries,Engineering,Platform,Cloud,AWS,60000
+Budget,Salaries,Engineering,Platform,Cloud,Azure,30000
+Budget,Salaries,Engineering,Platform,Tooling,,60000
+Budget,Salaries,Engineering,Apps,,,130000
+Budget,Salaries,Sales,Field,,,110000
+Budget,Salaries,Sales,Inside,,,60000
+Budget,Operations,Facilities,,,,80000
+Budget,Operations,IT,Support,,,70000
+Budget,Operations,IT,Licenses,,,50000
+Budget,Marketing,Events,,,,90000
+Budget,Marketing,Digital,,,,60000"></textarea>
+      <div class="err-msg" id="errMsg"></div>
+      <div class="info-note">
+        <b>Levels (up to 6):</b> one row per path, left to right:<br>
+        <code>level1,…,level6,value</code>. Leave later levels blank to end a path early. Matching paths are added together.<br>
+        <b>Or pairs:</b> <code>source,target,value</code>.
+      </div>
+      <div style="margin-top:18px;">
+        <div class="label">Node alignment <span style="text-transform:none;font-weight:400;opacity:.7">(source/target data only)</span></div>
+        <div class="opt-row">
+          <select id="alignSelect">
+            <option value="left">Left</option>
+            <option value="right">Right</option>
+            <option value="center">Center</option>
+            <option value="justify" selected>Justify</option>
+          </select>
+        </div>
+        <div class="label">Node width</div>
+        <div class="opt-row">
+          <input type="range" id="nodeWidth" min="4" max="40" value="20">
+          <span class="val-badge" id="nodeWidthVal">20</span>
+        </div>
+        <div class="label">Node padding</div>
+        <div class="opt-row">
+          <input type="range" id="nodePad" min="4" max="60" value="18">
+          <span class="val-badge" id="nodePadVal">18</span>
+        </div>
+        <div class="label">Labels</div>
+        <div class="opt-row">
+          <select id="labelPos">
+            <option value="outside" selected>Beside the nodes</option>
+            <option value="inside">Inside the nodes</option>
+          </select>
+        </div>
+        <div class="label">Label rotation</div>
+        <div class="opt-row">
+          <input type="range" id="labelRot" min="-90" max="90" step="15" value="0">
+          <span class="val-badge" id="labelRotVal">0°</span>
+        </div>
+        <div class="label">Link opacity</div>
+        <div class="opt-row">
+          <input type="range" id="linkOp" min="10" max="90" value="40">
+          <span class="val-badge" id="linkOpVal">40%</span>
+        </div>
+        <div class="label">Color scheme</div>
+        <div class="opt-row">
+          <select id="colorScheme">
+            <option value="doe">DOE Brand</option>
+            <option value="tableau">Tableau</option>
+            <option value="pastel">Pastel</option>
+            <option value="dark">Dark</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="sidebar-footer">
+      <button class="sbtn primary" onclick="renderChart()">Render</button>
+      <button class="sbtn" onclick="downloadTemplate()">CSV template</button>
+    </div>
+  </div>
+  <div class="chart-area">
+    <svg id="chart-svg" data-kbc-text-edit></svg>
+    <div class="chart-status" id="chartStatus">Paste data, then click Render.</div>
+    <div class="loading hidden" id="loading"><div class="spinner"></div></div>
+  </div>
+</div>
+<div class="tooltip" id="tooltip"></div>
+<script>
+const PALETTES = {
+  doe:    ['#005B82','#00A9E0','#E37222','#FECB00','#5A6A71','#0F6636','#69BE28','#C3C8C8','#21409A','#1A204C'],
+  tableau:['#4e79a7','#f28e2b','#e15759','#76b7b2','#59a14f','#edc948','#b07aa1','#ff9da7','#9c755f','#bab0ac'],
+  pastel: ['#a8d8ea','#f9d5e5','#ffe0ac','#b5ead7','#c7ceea','#ffdac1','#e2f0cb','#b5b9ff','#ff9aa2','#c9c9ff'],
+  dark:   ['#264653','#2a9d8f','#e9c46a','#f4a261','#e76f51','#023047','#219ebc','#8ecae6','#ffb703','#fb8500'],
+};
+
+const TEMPLATES = {
+  sankey: `level1,level2,level3,level4,level5,level6,value
+Budget,Salaries,Engineering,Platform,Cloud,AWS,60000
+Budget,Salaries,Engineering,Platform,Cloud,Azure,30000
+Budget,Salaries,Engineering,Platform,Tooling,,60000
+Budget,Salaries,Engineering,Apps,,,130000
+Budget,Salaries,Sales,Field,,,110000
+Budget,Salaries,Sales,Inside,,,60000
+Budget,Operations,Facilities,,,,80000
+Budget,Operations,IT,Support,,,70000
+Budget,Operations,IT,Licenses,,,50000
+Budget,Marketing,Events,,,,90000
+Budget,Marketing,Digital,,,,60000
+`
+};
+
+function downloadTemplate() {
+  const blob = new Blob([TEMPLATES.sankey], {type:'text/csv'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'sankey_template.csv'; a.click();
+}
+
+/* ── Reading the data ───────────────────────────────────────────────────────
+   Two formats, told apart by the header row:
+     Levels:  level1,level2,…,level6,value   one row per path, left to right.
+              Blank cells end a path early. Matching steps are added up.
+              Each node stays in the column it is listed in, so the same name
+              at two levels ("Other") gives two separate nodes.
+     Pairs:   source,target,value             one row per flow.
+   Names are tidied (extra spaces removed; matched ignoring capitals).       */
+const MAX_LEVELS = 6;
+const tidy = v => (v || '').replace(/\s+/g, ' ').trim();
+
+function parseCSV(text) {
+  const lines = text.split(/\r?\n/).map((l, i) => ({ l, n: i + 1 })).filter(x => x.l.trim() && !x.l.trim().startsWith('#'));
+  if (!lines.length) throw new Error('No data: paste rows, or click CSV template.');
+  const header = lines[0].l.split(',').map(h => tidy(h).toLowerCase().replace(/\s+/g, ''));
+  const vi = header.indexOf('value');
+  if (vi < 0) throw new Error('The header row needs a "value" column.');
+  const levelCols = header.map((h, i) => ({ h, i, k: +((/^level(\d+)$/.exec(h) || [])[1] || 0) })).filter(c => c.k).sort((a, b) => a.k - b.k);
+  const num = c => parseFloat(String(c || '').replace(/[^0-9.\-]/g, ''));
+
+  if (levelCols.length) {
+    if (levelCols.length < 2) throw new Error('Use at least two level columns (level1, level2, …).');
+    if (levelCols.length > MAX_LEVELS) throw new Error(`Up to ${MAX_LEVELS} levels are supported (level1 … level${MAX_LEVELS}).`);
+    levelCols.forEach((c, i) => { if (c.k !== i + 1) throw new Error(`Level columns must be level1, level2, … in order (level${i + 1} is missing).`); });
+    const paths = [];
+    for (let r = 1; r < lines.length; r++) {
+      const cols = lines[r].l.split(','), row = lines[r].n;
+      const names = levelCols.map(c => tidy(cols[c.i]));
+      const v = num(cols[vi]);
+      let last = -1;
+      for (let i = 0; i < names.length; i++) {
+        if (names[i]) {
+          if (i > 0 && !names[i - 1]) throw new Error(`Row ${row}: level ${i} is blank but level ${i + 1} has a name. Fill in every level up to the last one used.`);
+          last = i;
+        }
+      }
+      if (last < 0) continue;   // empty row
+      if (last < 1) throw new Error(`Row ${row}: a path needs at least two levels (where it starts and where it goes).`);
+      if (isNaN(v)) throw new Error(`Row ${row}: the value is missing or not a number.`);
+      if (v <= 0) throw new Error(`Row ${row}: the value must be more than 0.`);
+      paths.push({ names: names.slice(0, last + 1), value: v });
+    }
+    if (!paths.length) throw new Error('No rows with data found.');
+    return { kind: 'levels', paths };
+  }
+
+  const si = header.indexOf('source'), ti = header.indexOf('target');
+  if (si < 0 || ti < 0) throw new Error('Use either level1 … level6 + value columns, or source, target, value columns.');
+  const rows = [];
+  for (let r = 1; r < lines.length; r++) {
+    const cols = lines[r].l.split(','), row = lines[r].n;
+    const a = tidy(cols[si]), b = tidy(cols[ti]), v = num(cols[vi]);
+    if (!a && !b) continue;
+    if (!a || !b) throw new Error(`Row ${row}: both source and target are needed.`);
+    if (a.toLowerCase() === b.toLowerCase()) throw new Error(`Row ${row}: "${a}" flows into itself.`);
+    if (isNaN(v)) throw new Error(`Row ${row}: the value is missing or not a number.`);
+    if (v <= 0) throw new Error(`Row ${row}: the value must be more than 0.`);
+    rows.push({ source: a, target: b, value: v });
+  }
+  if (!rows.length) throw new Error('No rows with data found.');
+  return { kind: 'pairs', rows };
+}
+
+function buildSankeyData(data) {
+  const nodes = [], index = new Map(), links = new Map();
+  const node = (key, name, level) => {
+    if (!index.has(key)) { index.set(key, nodes.length); nodes.push(level == null ? { name } : { name, level }); }
+    return index.get(key);
+  };
+  const link = (s, t, v) => { const k = s + '>' + t; links.set(k, (links.get(k) || 0) + v); };
+  if (data.kind === 'levels') {
+    data.paths.forEach(p => {
+      const ids = p.names.map((n, lv) => node(lv + '|' + n.toLowerCase(), n, lv));
+      for (let i = 0; i < ids.length - 1; i++) link(ids[i], ids[i + 1], p.value);
+    });
+  } else {
+    data.rows.forEach(r => link(node(r.source.toLowerCase(), r.source), node(r.target.toLowerCase(), r.target), r.value));
+  }
+  return {
+    nodes, levels: data.kind === 'levels',
+    links: [...links].map(([k, v]) => { const [s, t] = k.split('>').map(Number); return { source: s, target: t, value: v }; })
+  };
+}
+
+let zoomBehavior;
+function renderChart() {
+  const errEl = document.getElementById('errMsg');
+  errEl.style.display = 'none';
+  try {
+    const rows = parseCSV(document.getElementById('csvInput').value);
+    const data = buildSankeyData(rows);
+    drawSankey(data);
+    const cols = data.levels ? new Set(data.nodes.map(n => n.level)).size : null;
+    document.getElementById('chartStatus').textContent = `${data.nodes.length} nodes · ${data.links.length} links` + (cols ? ` · ${cols} levels` : '');
+  } catch(e) {
+    errEl.textContent = e.message; errEl.style.display = 'block';
+  }
+}
+
+function drawSankey(data) {
+  const svgEl = document.getElementById('chart-svg');
+  const W = svgEl.clientWidth || 800, H = svgEl.clientHeight || 560;
+  const pad = {top:20, right:160, bottom:20, left:10};
+  const scheme = PALETTES[document.getElementById('colorScheme').value];
+  const nodeW = +document.getElementById('nodeWidth').value;
+  const nodePadding = +document.getElementById('nodePad').value;
+  const linkOpacity = +document.getElementById('linkOp').value / 100;
+  const alignKey = document.getElementById('alignSelect').value;
+  // Level data: each node goes in the column of its level. Pairs: use the chosen alignment.
+  const alignFn = data.levels ? (d => d.level)
+    : {left:d3.sankeyLeft, right:d3.sankeyRight, center:d3.sankeyCenter, justify:d3.sankeyJustify}[alignKey];
+
+  const sankey = d3.sankey().nodeWidth(nodeW).nodePadding(nodePadding)
+    .nodeAlign(alignFn)
+    .extent([[pad.left, pad.top],[W - pad.right, H - pad.bottom]]);
+
+  let graph;
+  try { graph = sankey({nodes: data.nodes.map(d=>({...d})), links: data.links.map(d=>({...d}))}); }
+  catch (e) {
+    if (/circular/i.test(e.message)) throw new Error('The flows loop back on themselves (for example A → B → A). Every flow must move forward.');
+    throw e;
+  }
+  const {nodes, links} = graph;
+  const color = d3.scaleOrdinal(scheme);
+
+  const svg = d3.select(svgEl);
+  svg.selectAll('*').remove();
+  svg.attr('viewBox', `0 0 ${W} ${H}`);
+
+  const g = svg.append('g');
+  if (!zoomBehavior) {
+    zoomBehavior = d3.zoom().scaleExtent([0.3, 8]).on('zoom', e => g.attr('transform', e.transform));
+    svg.call(zoomBehavior); svg.on('dblclick.zoom', null);
+  } else { svg.call(zoomBehavior); }
+
+  const tooltip = document.getElementById('tooltip');
+  const fmt = d3.format(',.0f');
+
+  // Links
+  const link = g.append('g').attr('fill','none').selectAll('g').data(links).join('g')
+    .attr('stroke', d => color(d.source.name)).attr('stroke-opacity', linkOpacity);
+  link.append('path').attr('d', d3.sankeyLinkHorizontal()).attr('stroke-width', d => Math.max(1, d.width));
+  link.on('mouseover', function(e, d) {
+    d3.select(this).attr('stroke-opacity', Math.min(0.9, linkOpacity + 0.35));
+    tooltip.style.display = 'block';
+    tooltip.innerHTML = `${d.source.name} → ${d.target.name}: <b>${fmt(d.value)}</b>`;
+  }).on('mousemove', e => { tooltip.style.left=(e.clientX+14)+'px'; tooltip.style.top=(e.clientY-8)+'px'; })
+    .on('mouseout', function() { d3.select(this).attr('stroke-opacity', linkOpacity); tooltip.style.display='none'; });
+
+  // Nodes
+  const node = g.append('g').selectAll('g').data(nodes).join('g');
+  node.append('rect').attr('x', d=>d.x0).attr('y', d=>d.y0)
+    .attr('width', d=>d.x1-d.x0).attr('height', d=>d.y1-d.y0)
+    .attr('fill', d => color(d.name)).attr('rx', 2)
+    .on('mouseover', function(e,d) { tooltip.style.display='block'; tooltip.innerHTML=`${d.name}: <b>${fmt(d.value)}</b>`; })
+    .on('mousemove', e => { tooltip.style.left=(e.clientX+14)+'px'; tooltip.style.top=(e.clientY-8)+'px'; })
+    .on('mouseout', () => tooltip.style.display='none');
+
+  // Labels: beside the node (default) or centred inside it, rotated by the
+  // "Label rotation" slider around the point the text is anchored to.
+  const inside = document.getElementById('labelPos').value === 'inside';
+  const rot = +document.getElementById('labelRot').value;
+  const lx = d => inside ? (d.x0+d.x1)/2 : (d.x0 < W/2 ? d.x1+6 : d.x0-6);
+  const ly = d => (d.y0+d.y1)/2;
+  const label = node.append('text')
+    .attr('x', lx).attr('y', ly).attr('dy','0.35em')
+    .attr('text-anchor', d => inside ? 'middle' : (d.x0 < W/2 ? 'start' : 'end'))
+    .attr('transform', d => rot ? `rotate(${rot},${lx(d)},${ly(d)})` : null)
+    .attr('fill','rgba(255,255,255,0.95)').attr('font-size', 11)
+    .attr('font-family','var(--font-mono)')
+    .attr('pointer-events','none')
+    .text(d => `${d.name} (${fmt(d.value)})`);
+  // Inside a coloured node, a dark outline keeps the text readable on any colour.
+  if (inside) label.attr('stroke','rgba(0,0,0,0.55)').attr('stroke-width', 3).attr('paint-order','stroke').attr('stroke-linejoin','round');
+}
+
+function resetView() { if(zoomBehavior) d3.select('#chart-svg').transition().duration(400).call(zoomBehavior.transform, d3.zoomIdentity); }
+
+// Export PNG: shared dialog (aspect ratio, background, position) in hub/export.js
+function exportPNG() {
+  KBCExport.open({ svg: document.getElementById('chart-svg'), name: 'sankey', crop: true, background: '#1c2733' });
+}
+
+
+document.getElementById('nodeWidth').oninput = function(){ document.getElementById('nodeWidthVal').textContent=this.value; };
+document.getElementById('nodePad').oninput   = function(){ document.getElementById('nodePadVal').textContent=this.value; };
+document.getElementById('linkOp').oninput    = function(){ document.getElementById('linkOpVal').textContent=this.value+'%'; };
+// Label options redraw straight away.
+document.getElementById('labelPos').onchange = function(){ try{ renderChart(); } catch(e){} };
+document.getElementById('labelRot').oninput  = function(){ document.getElementById('labelRotVal').textContent=this.value+'°'; try{ renderChart(); } catch(e){} };
+
+window.addEventListener('load', renderChart);
+window.addEventListener('resize', () => { try{ renderChart(); } catch(e){} });
+</script>
+</body>
+</html>

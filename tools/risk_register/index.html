@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Risk Register</title>
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<link rel="icon" type="image/png" href="../../hub/img/favicon.png" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/png" href="../../hub/img/favicon-white.png" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="../../hub/theme.css">  <!-- shared colors, fonts, buttons, inputs -->
+<link rel="stylesheet" href="../../hub/tool.css">   <!-- shared tool layout -->
+<script src="../../hub/tool.js"></script>            <!-- light/dark mode, hub embedding -->
+<style>
+/* Styles used only by this tool. The shared look is in hub/theme.css and hub/tool.css. */
+.content-area { display: flex; flex-direction: column; gap: 20px; }
+.heatmap-wrap { align-self: flex-start; padding: 18px 20px; border-radius: var(--r-lg); background: rgb(var(--fg) / .05); border: 1px solid var(--line-2); }
+.risk-table { width: 100%; }
+.risk-table td { vertical-align: top; }
+.score-badge, .status-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.status-badge { font-weight: 500; }
+.tooltip { white-space: normal; max-width: 280px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="tool-brand" data-kbc-hide-embedded>
+    <span class="tool-logo"><img class="logo-for-light" src="../../hub/img/kbc-logo.png" alt="KBC"><img class="logo-for-dark" src="../../hub/img/kbc-logo-white.png" alt="KBC"></span>
+    <div class="logo">Risk Register<span>· Tools Hub</span></div>
+    <button class="icon-btn" type="button" data-kbc-theme-toggle></button>
+  </div>
+  <div class="header-actions">
+    <button class="hbtn primary" onclick="renderAll()">Render</button>
+    <button class="hbtn green" onclick="exportCSVOut()">Export CSV</button>
+  </div>
+</header>
+<div class="main">
+  <div class="sidebar">
+    <div class="sidebar-body">
+      <div class="label">CSV data</div>
+      <textarea id="csvInput" data-kbc-prefill rows="16" placeholder="id,risk,category,probability,impact,owner,mitigation,status
+R01,Key developer leaves,People,3,4,HR,Succession plan + docs,Open
+R02,Budget overrun,Financial,2,5,Finance,Monthly variance tracking,Mitigated
+R03,Vendor delivery delay,Supply Chain,4,3,Procurement,Dual-source key components,Open
+R04,Data breach,Security,2,5,CISO,SOC2 audit + pen test,In Progress
+R05,Scope creep,Project,4,4,PM,Change control process,Open
+R06,Regulatory change,Compliance,2,4,Legal,Quarterly reg monitoring,Open
+R07,System downtime,Technology,3,3,IT,HA architecture + SLAs,Mitigated
+R08,Key client churn,Commercial,2,5,Sales,QBR + exec sponsorship,Open"></textarea>
+      <div class="err-msg" id="errMsg"></div>
+      <div class="info-note">
+        probability and impact: 1–5 scale.<br>
+        Risk Score = probability × impact (1–25).<br>
+        status: Open | In Progress | Mitigated | Closed
+      </div>
+      <div style="margin-top:18px;">
+        <div class="label">Sort by</div>
+        <div class="opt-row">
+          <select id="sortBy">
+            <option value="score">Risk Score (desc)</option>
+            <option value="prob">Probability (desc)</option>
+            <option value="impact">Impact (desc)</option>
+            <option value="id">ID</option>
+            <option value="status">Status</option>
+          </select>
+        </div>
+        <div class="label">Filter status</div>
+        <div class="opt-row">
+          <select id="filterStatus">
+            <option value="all">All</option>
+            <option value="Open">Open</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Mitigated">Mitigated</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="sidebar-footer">
+      <button class="sbtn primary" onclick="renderAll()">Render</button>
+      <button class="sbtn" onclick="downloadTemplate()">CSV template</button>
+    </div>
+  </div>
+  <div class="content-area" id="contentArea">
+    <div class="empty-hint">Paste data, then click Render.</div>
+  </div>
+</div>
+<div class="tooltip" id="tooltip"></div>
+<script>
+const TEMPLATE=`id,risk,category,probability,impact,owner,mitigation,status
+R01,Key developer leaves,People,3,4,HR,Succession plan + docs,Open
+R02,Budget overrun,Financial,2,5,Finance,Monthly variance tracking,Mitigated
+R03,Vendor delivery delay,Supply Chain,4,3,Procurement,Dual-source key components,Open
+R04,Data breach,Security,2,5,CISO,SOC2 audit + pen test,In Progress
+R05,Scope creep,Project,4,4,PM,Change control process,Open
+R06,Regulatory change,Compliance,2,4,Legal,Quarterly reg monitoring,Open
+R07,System downtime,Technology,3,3,IT,HA architecture + SLAs,Mitigated
+R08,Key client churn,Commercial,2,5,Sales,QBR + exec sponsorship,Open`;
+
+function downloadTemplate(){ const b=new Blob([TEMPLATE],{type:'text/csv'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='risk_register_template.csv'; a.click(); }
+
+function parseCSV(text){
+  const lines=text.trim().split('\n').filter(l=>l.trim()&&!l.startsWith('#'));
+  if(!lines.length) throw new Error('No data');
+  const hdr=lines[0].split(',').map(h=>h.trim().toLowerCase());
+  const get=k=>hdr.indexOf(k);
+  const ii=get('id'),ri=get('risk'),ci=get('category'),pi=get('probability'),imi=get('impact'),oi=get('owner'),mi=get('mitigation'),si=get('status');
+  if(ri<0||pi<0||imi<0) throw new Error('CSV must have: risk, probability, impact');
+  const rows=[];
+  for(let i=1;i<lines.length;i++){
+    // handle commas inside quoted fields minimally
+    const c=lines[i].split(',').map(x=>x.trim());
+    const prob=parseFloat(c[pi])||1, impact=parseFloat(c[imi])||1;
+    rows.push({ id:ii>=0?c[ii]:`R${i}`, risk:ri>=0?c[ri]:'', category:ci>=0?c[ci]:'', probability:Math.min(5,Math.max(1,prob)), impact:Math.min(5,Math.max(1,impact)), owner:oi>=0?c[oi]:'', mitigation:mi>=0?c[mi]:'', status:si>=0?c[si]:'Open', score:Math.round(prob*impact) });
+  }
+  return rows;
+}
+
+function riskColor(score){
+  if(score>=15) return {bg:'#e0564a',text:'#ffffff',label:'Critical'};
+  if(score>=10) return {bg:'#ef8a3c',text:'#1f1206',label:'High'};
+  if(score>=6)  return {bg:'#f2c94c',text:'#2a2100',label:'Medium'};
+  return {bg:'#3fae74',text:'#ffffff',label:'Low'};
+}
+
+function statusColor(s){
+  const m={'Open':'#e0564a','In Progress':'#e08a3c','Mitigated':'#36a86c','Closed':'#8693a0'};
+  return m[s]||'#8693a0';
+}
+
+function renderAll(){
+  const errEl=document.getElementById('errMsg'); errEl.style.display='none';
+  try{
+    let rows=parseCSV(document.getElementById('csvInput').value);
+    const sortBy=document.getElementById('sortBy').value;
+    const filterStatus=document.getElementById('filterStatus').value;
+    if(filterStatus!=='all') rows=rows.filter(r=>r.status===filterStatus);
+    if(sortBy==='score') rows.sort((a,b)=>b.score-a.score);
+    else if(sortBy==='prob') rows.sort((a,b)=>b.probability-a.probability);
+    else if(sortBy==='impact') rows.sort((a,b)=>b.impact-a.impact);
+    else if(sortBy==='id') rows.sort((a,b)=>a.id.localeCompare(b.id));
+    else if(sortBy==='status') rows.sort((a,b)=>a.status.localeCompare(b.status));
+    buildOutput(rows);
+    document.getElementById('errMsg').style.display='none';
+  }catch(e){ errEl.textContent=e.message; errEl.style.display='block'; }
+}
+
+function buildOutput(rows){
+  const ca=document.getElementById('contentArea'); ca.innerHTML='';
+
+  // Heat map
+  const hw=document.createElement('div'); hw.className='heatmap-wrap';
+  const ht=document.createElement('div'); ht.className='heatmap-title'; ht.textContent='Probability × impact heat map'; hw.appendChild(ht);
+  const svgWrap=document.createElement('div');
+  hw.appendChild(svgWrap); ca.appendChild(hw);
+  drawHeatmap(rows, svgWrap);
+
+  // Register table
+  const tbl=document.createElement('table'); tbl.className='risk-table';
+  const thead=document.createElement('thead'); const tr=document.createElement('tr');
+  ['ID','Risk','Category','Prob.','Impact','Score','Owner','Status','Mitigation'].forEach(h=>{ const th=document.createElement('th'); th.textContent=h; tr.appendChild(th); });
+  thead.appendChild(tr); tbl.appendChild(thead);
+
+  const tbody=document.createElement('tbody');
+  rows.forEach(r=>{
+    const tr=document.createElement('tr');
+    const {bg,text,label}=riskColor(r.score);
+    const col=statusColor(r.status);
+    const cells=[
+      r.id, r.risk, r.category,
+      `<span style="font-weight:700">${r.probability}</span>`,
+      `<span style="font-weight:700">${r.impact}</span>`,
+      `<span class="score-badge" style="background:${bg};color:${text}">${r.score} ${label}</span>`,
+      r.owner,
+      `<span class="status-badge" style="background:${col}22;color:${col};border:1px solid ${col}44">${r.status}</span>`,
+      r.mitigation
+    ];
+    cells.forEach(c=>{ const td=document.createElement('td'); td.innerHTML=c; tr.appendChild(td); });
+    tbody.appendChild(tr);
+  });
+  tbl.appendChild(tbody); ca.appendChild(tbl);
+}
+
+function drawHeatmap(risks, container){
+  const cellSize=52, pad={top:24,right:16,bottom:44,left:56};
+  const W=cellSize*5+pad.left+pad.right, H=cellSize*5+pad.top+pad.bottom;
+
+  // cell fill by score
+  function cellColor(p,i){
+    const s=p*i;
+    if(s>=15) return 'rgba(192,57,43,0.35)';
+    if(s>=10) return 'rgba(231,114,34,0.35)';
+    if(s>=6)  return 'rgba(254,203,0,0.3)';
+    return 'rgba(26,122,74,0.25)';
+  }
+
+  const svg=d3.select(container).append('svg').attr('width',W).attr('height',H);
+  const g=svg.append('g').attr('transform',`translate(${pad.left},${pad.top})`);
+  const tooltip=document.getElementById('tooltip');
+
+  // cells
+  for(let p=1;p<=5;p++){
+    for(let i=1;i<=5;i++){
+      const x=(i-1)*cellSize, y=(5-p)*cellSize;
+      g.append('rect').attr('x',x).attr('y',y).attr('width',cellSize).attr('height',cellSize)
+        .attr('fill',cellColor(p,i)).attr('stroke','rgba(255,255,255,0.15)').attr('stroke-width',1).attr('rx',3);
+      const scoreLabel=p*i;
+      g.append('text').attr('x',x+4).attr('y',y+13).attr('fill','var(--text-4)').attr('font-family','var(--font-mono)').attr('font-size',9).text(scoreLabel);
+    }
+  }
+
+  // axis labels
+  const impLabels=['','Very Low','Low','Medium','High','Very High'];
+  const probLabels=['','Very Low','Low','Medium','High','Very High'];
+  for(let i=1;i<=5;i++){
+    g.append('text').attr('x',(i-0.5)*cellSize).attr('y',cellSize*5+16).attr('text-anchor','middle')
+      .attr('fill','var(--text-dim)').attr('font-family','var(--font-mono)').attr('font-size',9).text(i);
+  }
+  for(let p=1;p<=5;p++){
+    g.append('text').attr('x',-8).attr('y',(5-p+0.5)*cellSize+4).attr('text-anchor','end')
+      .attr('fill','var(--text-dim)').attr('font-family','var(--font-mono)').attr('font-size',9).text(p);
+  }
+  g.append('text').attr('x',cellSize*5/2).attr('y',cellSize*5+32).attr('text-anchor','middle').attr('fill','var(--text-dim)').attr('font-family','var(--font-mono)').attr('font-size',9).text('Impact →');
+  g.append('text').attr('transform',`translate(-40,${cellSize*5/2})rotate(-90)`).attr('text-anchor','middle').attr('fill','var(--text-dim)').attr('font-family','var(--font-mono)').attr('font-size',9).text('Probability →');
+
+  // plot risks as bubbles
+  const byCell=d3.group(risks, r=>`${r.probability}-${r.impact}`);
+  byCell.forEach((cellRisks,key)=>{
+    const [p,i]=key.split('-').map(Number);
+    const x=(i-1)*cellSize, y=(5-p)*cellSize;
+    const n=cellRisks.length;
+    cellRisks.forEach((r,idx)=>{
+      const ox=n>1?(idx-(n-1)/2)*14:0;
+      const cx=x+cellSize/2+ox, cy=y+cellSize/2;
+      const {text}=riskColor(r.score);
+      const circle=g.append('circle').attr('cx',cx).attr('cy',cy).attr('r',9)
+        .attr('fill',text).attr('opacity',0.9).attr('stroke','#fff').attr('stroke-width',1.5).style('cursor','pointer');
+      g.append('text').attr('x',cx).attr('y',cy+4).attr('text-anchor','middle')
+        .attr('fill','#fff').attr('font-family','var(--font-mono)').attr('font-size',8).attr('pointer-events','none').text(r.id);
+      circle.on('mouseover',function(e){ tooltip.style.display='block'; tooltip.innerHTML=`<b>${r.id}</b>: ${r.risk}<br>P:${r.probability} × I:${r.impact} = <b>${r.score}</b><br>Owner: ${r.owner}`; })
+        .on('mousemove',e=>{ tooltip.style.left=(e.clientX+14)+'px'; tooltip.style.top=(e.clientY-8)+'px'; })
+        .on('mouseout',()=>tooltip.style.display='none');
+    });
+  });
+}
+
+function exportCSVOut(){
+  try{
+    const rows=parseCSV(document.getElementById('csvInput').value);
+    const hdr='id,risk,category,probability,impact,score,owner,mitigation,status';
+    const body=rows.map(r=>[r.id,r.risk,r.category,r.probability,r.impact,r.score,r.owner,r.mitigation,r.status].join(',')).join('\n');
+    const b=new Blob([hdr+'\n'+body],{type:'text/csv'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=`risk_register_${Date.now()}.csv`; a.click();
+  }catch(e){ alert(e.message); }
+}
+
+window.addEventListener('load',renderAll);
+</script>
+</body>
+</html>

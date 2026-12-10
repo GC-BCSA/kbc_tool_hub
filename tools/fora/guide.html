@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FORA Guide: how to use it</title>
+<link rel="icon" type="image/png" href="../../hub/img/favicon.png" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/png" href="../../hub/img/favicon-white.png" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="../../hub/theme.css">
+<link rel="stylesheet" href="../../hub/guide.css">
+<script src="../../hub/tool.js"></script>
+<!--
+  VISUAL GUIDE for FORA Guide. Opened by the tool's Help button.
+  Edit the text here directly. Pictures are in guide/ and can be retaken with
+  hub/guide-screenshots.py after the tool's look changes.
+-->
+</head>
+<body>
+<div class="scene"></div>
+<div class="g-wrap">
+
+<div class="g-top">
+  <span class="tool-logo"><img class="logo-for-light" src="../../hub/img/kbc-logo.png" alt="KBC"><img class="logo-for-dark" src="../../hub/img/kbc-logo-white.png" alt="KBC"></span>
+  <span class="crumb">Tools Hub · <b>FORA Guide</b> guide</span>
+  <span class="spacer"></span>
+  <a class="btn primary" href="index.html">Open the tool</a>
+  <button class="icon-btn" type="button" data-kbc-theme-toggle></button>
+</div>
+
+<header class="g-hero">
+  <h1>FORA Guide</h1>
+  <p class="tagline">How to complete a Financial and Other Risk Assessment, and where to get the template.</p>
+  <img class="shot" src="guide/hero.png" alt="The FORA Guide page" loading="lazy">
+  <p class="caption">The FORA Guide: instructions on the right, contents and template on the left.</p>
+  <p class="intro">This page explains the FORA process field by field, lists sources and filing databases by country, and has the March 2026 Word template to download.</p>
+</header>
+<section class="g-sec" id="contents">
+  <h2>Contents</h2>
+  <table class="g-contents"><tbody><tr><td><a href="#quick-start">Quick start</a></td><td>Get the template and start</td></tr><tr><td><a href="#what-you-need">What you need</a></td><td>Before you begin</td></tr><tr><td><a href="#screen">The screen at a glance</a></td><td>The parts of the page</td></tr><tr><td><a href="#steps">Step by step</a></td><td>Using the guide</td></tr><tr><td><a href="#troubleshooting">Troubleshooting</a></td><td>Fixes for common problems</td></tr><tr><td><a href="#reference">Reference</a></td><td>Updating the template</td></tr></tbody></table>
+</section>
+<section class="g-sec" id="quick-start">
+  <h2>Quick start</h2>
+  <div class="g-quick"><div><b class="step">1. Download</b>Click <b>Download template (.docx)</b> (top right).</div><div><b class="step">2. Read the procedure</b>Sections 1–2 cover the purpose and steps.</div><div><b class="step">3. Fill it in</b>Use section 3, <b>Filling in the template</b>, row by row.</div><div><b class="step">4. Research</b>Sections 4–10: business status, foreign influence, sources and filing databases.</div></div>
+  <div class="callout"><span class="t">Important</span><p>Nothing is saved. Switching to another tool, refreshing or closing the page clears what you entered, so <b>export your result before you leave</b> and keep your data in Excel or SharePoint.</p></div>
+</section>
+<section class="g-sec" id="what-you-need">
+  <h2>What you need</h2>
+  <ul><li>The applicant list in selection rank order, and access to the applications folder (Data Capture, SF-424, Budget Justification, LOW document, résumés).</li><li>Microsoft Word for the template.</li></ul>
+</section>
+<section class="g-sec" id="screen">
+  <h2>The screen at a glance</h2>
+  <img class="shot" src="guide/tour.png" alt="The FORA Guide screen with numbered callouts" loading="lazy">
+  <table style="margin-top:16px"><thead><tr><th>#</th><th>What it is</th><th>What it does</th></tr></thead><tbody><tr><td class="num"><span>1</span></td><td><b>Download template (.docx)</b></td><td>Downloads the March 2026 FORA template.</td></tr><tr><td class="num"><span>2</span></td><td><b>Contents</b></td><td>Jump to any section; the current one is highlighted.</td></tr><tr><td class="num"><span>3</span></td><td><b>Template</b></td><td>Another way to download the template.</td></tr><tr><td class="num"><span>4</span></td><td><b>Jump to the field-by-field guide</b></td><td>Goes straight to section 3.</td></tr><tr><td class="num"><span>5</span></td><td><b>Light / dark</b></td><td>Switches the page between dark and light.</td></tr></tbody></table>
+</section>
+<section class="g-sec" id="steps">
+  <h2>Step by step</h2>
+  <h3 id="step-1"><span class="n">1</span>Find what you need</h3>
+  <ol><li>Click a section in <b>Contents</b>, or scroll.</li><li>In <b>Filling in the template</b>, click a row (e.g. <b>Business Status</b>) to open its instructions: questions to ask, where to look and suggested searches.</li><li>In <b>Filing databases by country</b>, type a country or region (e.g. <i>Japan</i>, <i>Europe</i>) to filter the list; links open in a new tab.</li></ol>
+</section>
+<section class="g-sec g-ts" id="troubleshooting">
+  <h2>Troubleshooting</h2>
+  <h3><span class="n">1</span>The template does not download</h3>
+  <p class="cause"><b>Cause:</b> The browser blocked the download, or the page is open inside SharePoint/Teams.</p>
+  <ol><li>Allow downloads for this page (look for an icon in the address bar).</li><li>In the hub, click <b>New tab</b> and download from there.</li></ol>
+  <div class="callout note"><span class="t">Note</span><p>Still stuck? Press <kbd>F12</kbd>, open <b>Console</b>, and copy any red messages into an email to the tool owner along with your data (or a sample of it).</p></div>
+</section>
+<section class="g-sec" id="reference">
+  <h2>Reference</h2>
+  <p>To use a newer template, replace <code>tools/fora/files/FORA_Template_Mar_2026.docx</code>. If the file name changes, update the download links in <code>tools/fora/index.html</code> (search for <code>FORA_Template_Mar_2026</code>). The filing-database links are the <code>REGULATORS</code> list near the bottom of the same file.</p>
+  <details class="g-more"><summary>For whoever maintains this tool</summary>
+    <p>The tool is the single page <code>tools/fora/index.html</code>. Its look comes from the shared files in <code>hub/</code> (<code>theme.css</code>, <code>tool.css</code>). See <code>MAINTAINING.md</code> at the top of the project for how to change it. This guide is <code>tools/fora/guide.html</code>; its pictures are in <code>tools/fora/guide/</code> and can be retaken with <code>python hub/guide-screenshots.py fora</code>.</p>
+  </details>
+</section>
+
+<p class="g-foot">Tools Hub · FORA Guide guide · Nothing you enter in the tools is stored.</p>
+</div>
+</body>
+</html>

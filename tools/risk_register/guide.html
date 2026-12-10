@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Risk Register: how to use it</title>
+<link rel="icon" type="image/png" href="../../hub/img/favicon.png" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/png" href="../../hub/img/favicon-white.png" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="../../hub/theme.css">
+<link rel="stylesheet" href="../../hub/guide.css">
+<script src="../../hub/tool.js"></script>
+<!--
+  VISUAL GUIDE for Risk Register. Opened by the tool's Help button.
+  Edit the text here directly. Pictures are in guide/ and can be retaken with
+  hub/guide-screenshots.py after the tool's look changes.
+-->
+</head>
+<body>
+<div class="scene"></div>
+<div class="g-wrap">
+
+<div class="g-top">
+  <span class="tool-logo"><img class="logo-for-light" src="../../hub/img/kbc-logo.png" alt="KBC"><img class="logo-for-dark" src="../../hub/img/kbc-logo-white.png" alt="KBC"></span>
+  <span class="crumb">Tools Hub · <b>Risk Register</b> guide</span>
+  <span class="spacer"></span>
+  <a class="btn primary" href="index.html">Open the tool</a>
+  <button class="icon-btn" type="button" data-kbc-theme-toggle></button>
+</div>
+
+<header class="g-hero">
+  <h1>Risk Register</h1>
+  <p class="tagline">Score risks by probability and impact, and see them on a heat map.</p>
+  <img class="shot" src="guide/hero.png" alt="A probability by impact heat map above a sorted risk table" loading="lazy">
+  <p class="caption">The example register.</p>
+  <p class="intro">List your risks with a probability and impact from 1 to 5. The tool scores each one (probability × impact), places it on a 5×5 heat map, and sorts and filters the register.</p>
+</header>
+<section class="g-sec" id="contents">
+  <h2>Contents</h2>
+  <table class="g-contents"><tbody><tr><td><a href="#quick-start">Quick start</a></td><td>From list to heat map</td></tr><tr><td><a href="#what-you-need">What you need</a></td><td>The columns your CSV needs</td></tr><tr><td><a href="#screen">The screen at a glance</a></td><td>Every part, numbered</td></tr><tr><td><a href="#steps">Step by step</a></td><td>Data, sorting, reading the heat map</td></tr><tr><td><a href="#troubleshooting">Troubleshooting</a></td><td>Fixes for common problems</td></tr><tr><td><a href="#reference">Reference</a></td><td>Score bands</td></tr></tbody></table>
+</section>
+<section class="g-sec" id="quick-start">
+  <h2>Quick start</h2>
+  <div class="g-quick"><div><b class="step">1. Get your data</b>Fill in the <b>CSV template</b> in Excel, or edit the example.</div><div><b class="step">2. Paste and render</b>Paste into <b>CSV data</b> and click <b>Render</b>.</div><div><b class="step">3. Sort and filter</b>Use <b>Sort by</b> and <b>Filter status</b>.</div><div><b class="step">4. Export</b>Click <b>Export CSV</b> to save the scored register.</div></div>
+  <div class="callout"><span class="t">Important</span><p>Nothing is saved. Switching to another tool, refreshing or closing the page clears what you entered, so <b>export your result before you leave</b> and keep your data in Excel or SharePoint.</p></div>
+</section>
+<section class="g-sec" id="what-you-need">
+  <h2>What you need</h2>
+  <table><thead><tr><th>Column</th><th>Needed?</th><th>What to put in it</th></tr></thead><tbody><tr><td><code>risk</code></td><td>Yes</td><td>Short description of the risk.</td></tr><tr><td><code>probability</code></td><td>Yes</td><td>1 (rare) to 5 (almost certain).</td></tr><tr><td><code>impact</code></td><td>Yes</td><td>1 (minor) to 5 (severe).</td></tr><tr><td><code>id</code></td><td>No</td><td>Short code shown on the heat map, e.g. R01.</td></tr><tr><td><code>category</code></td><td>No</td><td>Type of risk.</td></tr><tr><td><code>owner</code></td><td>No</td><td>Who manages it.</td></tr><tr><td><code>mitigation</code></td><td>No</td><td>What is being done about it.</td></tr><tr><td><code>status</code></td><td>No</td><td><code>Open</code>, <code>In Progress</code>, <code>Mitigated</code> or <code>Closed</code>.</td></tr></tbody></table>
+</section>
+<section class="g-sec" id="screen">
+  <h2>The screen at a glance</h2>
+  <img class="shot" src="guide/tour.png" alt="The Risk Register screen with numbered callouts" loading="lazy">
+  <table style="margin-top:16px"><thead><tr><th>#</th><th>What it is</th><th>What it does</th></tr></thead><tbody><tr><td class="num"><span>1</span></td><td><b>CSV data</b></td><td>Your risks. Starts with an example.</td></tr><tr><td class="num"><span>2</span></td><td><b>Sort by</b></td><td>Order the table by score, probability, impact, ID or status.</td></tr><tr><td class="num"><span>3</span></td><td><b>Filter status</b></td><td>Show only Open, In Progress, Mitigated or Closed risks.</td></tr><tr><td class="num"><span>4</span></td><td><b>Render</b></td><td>Builds the heat map and table.</td></tr><tr><td class="num"><span>5</span></td><td><b>Heat map</b></td><td>Each risk ID placed by probability (up) and impact (across). Hover for details.</td></tr><tr><td class="num"><span>6</span></td><td><b>Register table</b></td><td>All risks with score, owner, status and mitigation.</td></tr><tr><td class="num"><span>7</span></td><td><b>Export CSV</b></td><td>Saves the scored register as CSV.</td></tr><tr><td class="num"><span>8</span></td><td><b>Light / dark</b></td><td>Switches the page between dark and light.</td></tr></tbody></table>
+</section>
+<section class="g-sec" id="steps">
+  <h2>Step by step</h2>
+  <h3 id="step-1"><span class="n">1</span>Add your risks</h3>
+  <div class="g-step"><img class="shot" src="guide/data.png" alt="The CSV data box and the scale reminder" loading="lazy"><div><ol><li>One row per risk, with probability and impact from 1 to 5.</li><li>Click <b>Render</b>. Each risk gets a score from 1 to 25.</li></ol></div></div>
+  <h3 id="step-2"><span class="n">2</span>Sort and filter</h3>
+  <div class="g-step"><img class="shot" src="guide/options.png" alt="Sort by and Filter status" loading="lazy"><div><ol><li><b>Sort by:</b> Risk Score, Probability or Impact (highest first), ID or Status.</li><li><b>Filter status:</b> All, or one status.</li><li>Click <b>Render</b> after changing them.</li></ol></div></div>
+  <h3 id="step-3"><span class="n">3</span>Read the heat map</h3>
+  <div class="g-step"><img class="shot" src="guide/heat.png" alt="The 5 by 5 heat map with risk IDs" loading="lazy"><div><ol><li>Up = more likely; right = bigger impact. The number in each cell is its score.</li><li>Top-right (red) cells need attention first; bottom-left (green) are low.</li><li>Hover a risk ID to see its details.</li></ol></div></div>
+</section>
+<section class="g-sec g-ts" id="troubleshooting">
+  <h2>Troubleshooting</h2>
+  <h3><span class="n">1</span>The chart is empty or a red message appears under the data box</h3>
+  <p class="cause"><b>Cause:</b> The header row is missing or misspelled, or a row has the wrong number of commas.</p>
+  <ol><li>Check the first row has the column names exactly as listed in <a href="#what-you-need">What you need</a>.</li><li>Values cannot contain commas: write <code>1200000</code>, not <code>1,200,000</code>, and avoid commas in names.</li><li>Click <b>CSV template</b> and compare your file with it.</li></ol>
+  <h3><span class="n">2</span>My data disappeared</h3>
+  <p class="cause"><b>Cause:</b> Nothing is stored: switching tools, refreshing or closing the page clears it.</p>
+  <ol><li>Keep your data in Excel or a CSV file and paste it in each time.</li><li>Export the result before leaving the tool.</li></ol>
+  <h3><span class="n">3</span>A risk is missing from the heat map</h3>
+  <p class="cause"><b>Cause:</b> Its probability or impact is not a whole number from 1 to 5, or the status filter hides it.</p>
+  <ol><li>Use whole numbers 1–5.</li><li>Set <b>Filter status</b> to <b>All</b>.</li></ol>
+  <div class="callout note"><span class="t">Note</span><p>Still stuck? Press <kbd>F12</kbd>, open <b>Console</b>, and copy any red messages into an email to the tool owner along with your data (or a sample of it).</p></div>
+</section>
+<section class="g-sec" id="reference">
+  <h2>Reference</h2>
+  <table><thead><tr><th>Score</th><th>Band</th></tr></thead><tbody><tr><td>15–25</td><td>Critical</td></tr><tr><td>10–14</td><td>High</td></tr><tr><td>6–9</td><td>Medium</td></tr><tr><td>1–5</td><td>Low</td></tr></tbody></table>
+  <details class="g-more"><summary>For whoever maintains this tool</summary>
+    <p>The tool is the single page <code>tools/risk_register/index.html</code>. Its look comes from the shared files in <code>hub/</code> (<code>theme.css</code>, <code>tool.css</code>). See <code>MAINTAINING.md</code> at the top of the project for how to change it. This guide is <code>tools/risk_register/guide.html</code>; its pictures are in <code>tools/risk_register/guide/</code> and can be retaken with <code>python hub/guide-screenshots.py risk_register</code>.</p>
+  </details>
+</section>
+
+<p class="g-foot">Tools Hub · Risk Register guide · Nothing you enter in the tools is stored.</p>
+</div>
+</body>
+</html>

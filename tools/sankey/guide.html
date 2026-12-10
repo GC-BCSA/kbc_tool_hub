@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sankey Diagram: how to use it</title>
+<link rel="icon" type="image/png" href="../../hub/img/favicon.png" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/png" href="../../hub/img/favicon-white.png" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="../../hub/theme.css">
+<link rel="stylesheet" href="../../hub/guide.css">
+<script src="../../hub/tool.js"></script>
+<!--
+  VISUAL GUIDE for Sankey Diagram. Opened by the tool's Help button.
+  Edit the text here directly. Pictures are in guide/ and can be retaken with
+  hub/guide-screenshots.py after the tool's look changes.
+-->
+</head>
+<body>
+<div class="scene"></div>
+<div class="g-wrap">
+
+<div class="g-top">
+  <span class="tool-logo"><img class="logo-for-light" src="../../hub/img/kbc-logo.png" alt="KBC"><img class="logo-for-dark" src="../../hub/img/kbc-logo-white.png" alt="KBC"></span>
+  <span class="crumb">Tools Hub · <b>Sankey Diagram</b> guide</span>
+  <span class="spacer"></span>
+  <a class="btn primary" href="index.html">Open the tool</a>
+  <button class="icon-btn" type="button" data-kbc-theme-toggle></button>
+</div>
+
+<header class="g-hero">
+  <h1>Sankey Diagram</h1>
+  <p class="tagline">Show how an amount splits and flows, across up to six levels.</p>
+  <img class="shot" src="guide/hero.png" alt="A six-level Sankey diagram of a budget flowing into departments and vendors" loading="lazy">
+  <p class="caption">The example budget, split across six levels.</p>
+  <p class="intro">Give it one row per path, from the first level to the last, with an amount. The tool adds matching paths together and draws each step as a band whose width is the amount. Labels can sit beside or inside the nodes and be rotated.</p>
+</header>
+<section class="g-sec" id="contents">
+  <h2>Contents</h2>
+  <table class="g-contents"><tbody><tr><td><a href="#quick-start">Quick start</a></td><td>From data to picture in four steps</td></tr><tr><td><a href="#what-you-need">What you need</a></td><td>The columns your CSV needs</td></tr><tr><td><a href="#screen">The screen at a glance</a></td><td>Every button, numbered</td></tr><tr><td><a href="#steps">Step by step</a></td><td>Data (levels or pairs), options, labels, text, export</td></tr><tr><td><a href="#troubleshooting">Troubleshooting</a></td><td>Fixes for common problems</td></tr><tr><td><a href="#reference">Reference</a></td><td>Limits and details</td></tr></tbody></table>
+</section>
+<section class="g-sec" id="quick-start">
+  <h2>Quick start</h2>
+  <div class="g-quick"><div><b class="step">1. Get your data</b>Fill in the <b>CSV template</b> in Excel, or edit the example in the <b>CSV data</b> box.</div><div><b class="step">2. Paste and render</b>Paste your rows into <b>CSV data</b> and click <b>Render</b>.</div><div><b class="step">3. Adjust</b>Change the options in the left panel. Click any text in the chart to restyle it.</div><div><b class="step">4. Export</b>Click <b>Export PNG</b>, pick a shape and background, and download.</div></div>
+  <div class="callout"><span class="t">Important</span><p>Nothing is saved. Switching to another tool, refreshing or closing the page clears what you entered, so <b>export your result before you leave</b> and keep your data in Excel or SharePoint.</p></div>
+</section>
+<section class="g-sec" id="what-you-need">
+  <h2>What you need</h2>
+  <p>Two ways to write the data. The tool tells them apart from the header row.</p><h3>Levels (recommended): one row per path</h3><table><thead><tr><th>Column</th><th>Needed?</th><th>What to put in it</th></tr></thead><tbody><tr><td><code>level1 … level6</code></td><td>level1 and level2</td><td>The name at each level, left to right. Use 2 to 6 level columns. Leave later levels blank to end a path early.</td></tr><tr><td><code>value</code></td><td>Yes</td><td>The amount for that path (a number above 0).</td></tr></tbody></table><pre>level1,level2,level3,level4,level5,level6,value
+Budget,Salaries,Engineering,Platform,Cloud,AWS,60000
+Budget,Salaries,Sales,Field,,,110000
+Budget,Operations,IT,,,,120000</pre><ul><li>Rows that share a start are <b>added together</b>: the two rows above starting “Budget, Salaries” make one Budget → Salaries band of 170,000.</li><li>Each name stays in <b>its own column</b>. “Other” at level 2 and “Other” at level 4 are separate boxes.</li><li>Extra spaces are ignored and capitals don't matter: “Sales ” and “sales” are the same box.</li></ul><h3>Pairs: one row per flow</h3><table><thead><tr><th>Column</th><th>Needed?</th><th>What to put in it</th></tr></thead><tbody><tr><td><code>source</code></td><td>Yes</td><td>Where the flow starts.</td></tr><tr><td><code>target</code></td><td>Yes</td><td>Where it goes.</td></tr><tr><td><code>value</code></td><td>Yes</td><td>The amount.</td></tr></tbody></table><pre>source,target,value
+Budget,Salaries,450000
+Salaries,Engineering,280000</pre><p>With pairs, the same name always means the same box, and the column is worked out from the flows (see <b>Node alignment</b>).</p>
+</section>
+<section class="g-sec" id="screen">
+  <h2>The screen at a glance</h2>
+  <img class="shot" src="guide/tour.png" alt="The Sankey Diagram screen with numbered callouts" loading="lazy">
+  <table style="margin-top:16px"><thead><tr><th>#</th><th>What it is</th><th>What it does</th></tr></thead><tbody><tr><td class="num"><span>1</span></td><td><b>CSV data</b></td><td>Paste or type your data here. It starts with a working example.</td></tr><tr><td class="num"><span>2</span></td><td><b>Options</b></td><td>Node alignment, width and spacing, label position and rotation, link opacity and colors.</td></tr><tr><td class="num"><span>3</span></td><td><b>Render</b></td><td>Draws the chart from the data box (also in the top bar).</td></tr><tr><td class="num"><span>4</span></td><td><b>CSV template</b></td><td>Downloads an example CSV file to fill in with Excel.</td></tr><tr><td class="num"><span>5</span></td><td><b>Chart</b></td><td>Your chart. Scroll to zoom, drag to pan. Click any text to style it.</td></tr><tr><td class="num"><span>6</span></td><td><b>Reset view</b></td><td>Undoes zooming and panning.</td></tr><tr><td class="num"><span>7</span></td><td><b>Export PNG</b></td><td>Opens the export window: aspect ratio, background, position.</td></tr><tr><td class="num"><span>8</span></td><td><b>Light / dark</b></td><td>Switches the page between dark and light. The chart itself stays dark.</td></tr><tr><td class="num"><span>9</span></td><td><b>Status</b></td><td>A short summary of what was drawn (counts and range).</td></tr></tbody></table>
+</section>
+<section class="g-sec" id="steps">
+  <h2>Step by step</h2>
+  <h3 id="step-1"><span class="n">1</span>Add your data</h3>
+  <div class="g-step"><img class="shot" src="guide/data.png" alt="The CSV data box with six-level example data" loading="lazy"><div><ol><li>In Excel, put one path per row: <b>level1</b> to <b>level6</b>, then <b>value</b>. Leave unused levels empty.</li><li>Save as CSV, open it in Notepad, copy everything, and paste into <b>CSV data</b>.</li><li>Click <b>Render</b>. The status (bottom right) shows the number of nodes, links and levels.</li></ol></div></div>
+  <h3 id="step-2"><span class="n">2</span>Adjust the layout and labels</h3>
+  <div class="g-step"><img class="shot" src="guide/options.png" alt="The Sankey options" loading="lazy"><div><ol><li><b>Node alignment</b> (pairs data only): where nodes without onward flows sit: <b>Left</b>, <b>Right</b>, <b>Center</b> or <b>Justify</b>. Level data always uses its own columns.</li><li><b>Node width</b> and <b>Node padding</b>: thickness of the boxes and the gap between them.</li><li><b>Labels:</b> <b>Beside the nodes</b> or <b>Inside the nodes</b>.</li><li><b>Label rotation:</b> −90° to 90°. Vertical labels fit well inside nodes; widen nodes if names spill out.</li><li><b>Link opacity</b> and <b>Color scheme</b> (DOE Brand, Tableau, Pastel, Dark).</li></ol></div></div>
+  <h3 id="step-3"><span class="n">3</span>Style any text</h3>
+  <div class="g-step"><img class="shot" src="guide/textstyle.png" alt="The Text style window: font, size, color, bold, italic, underline" loading="lazy"><div><ol>
+<li><b>Click any text</b> in the chart: a label, an axis value or a title. It glows and the <b>Text style</b> window opens beside it.</li>
+<li>Pick a <b>Font</b> (12 choices, including Times New Roman, Arial and Courier New), a <b>Size</b> and a <b>Color</b>, and toggle <b>B</b>old, <i>I</i>talic or <u>U</u>nderline. Changes show straight away.</li>
+<li><b>Reset</b> undoes changes to that one piece of text.</li>
+<li><b>Apply to all text</b> gives every piece of text in the chart the style shown; <b>Reset all</b> undoes every text change.</li>
+<li>Styling is included in <b>Export PNG</b>. It stays while the page is open and clears when you close or reload it.</li>
+</ol></div></div>
+  <h3 id="step-4"><span class="n">4</span>Export a PNG</h3>
+  <div class="g-step"><img class="shot" src="guide/export.png" alt="The Export PNG window with aspect ratios, background and a preview" loading="lazy"><div><ol>
+<li>Click <b>Export PNG</b> (top right). A preview window opens with the diagram exactly as it looks on screen, including any zoom.</li>
+<li><b>Aspect ratio:</b> pick <b>1:1</b>, <b>2:3</b>, <b>3:2</b>, <b>4:5</b>, <b>5:4</b> or <b>16:9</b> (slides). The size in pixels is shown top right; the short side is always 2000 px.</li>
+<li><b>Background:</b> <b>Solid</b> or <b>Transparent</b> (for placing on a colored slide). The checkerboard shows what will be see-through.</li>
+<li><b>Drag</b> the diagram in the preview to move it within the image. <b>Center</b> puts it back in the middle.</li>
+<li>Click <b>Download PNG</b>. <b>Cancel</b>, <kbd>Esc</kbd> or clicking outside the window closes it.</li>
+</ol></div></div>
+</section>
+<section class="g-sec g-ts" id="troubleshooting">
+  <h2>Troubleshooting</h2>
+  <h3><span class="n">1</span>My data disappeared</h3>
+  <p class="cause"><b>Cause:</b> Nothing is stored: switching tools, refreshing or closing the page clears it.</p>
+  <ol><li>Keep your data in Excel or a CSV file and paste it in each time.</li><li>Export the result before leaving the tool.</li></ol>
+  <h3><span class="n">2</span>“Row 4: level 2 is blank but level 3 has a name”</h3>
+  <p class="cause"><b>Cause:</b> A path skips a level.</p>
+  <ol><li>Fill in every level up to the last one used in that row.</li><li>If a step really has no name, repeat the previous name or use something like “Direct”.</li></ol>
+  <h3><span class="n">3</span>“The flows loop back on themselves”</h3>
+  <p class="cause"><b>Cause:</b> With pairs data, a flow points back to an earlier box (A → B → A).</p>
+  <ol><li>Find the pair that goes backwards and remove or rename it.</li><li>Or switch to the levels format, which can't loop.</li></ol>
+  <h3><span class="n">4</span>Two boxes have the same name / one box I expected is split in two</h3>
+  <p class="cause"><b>Cause:</b> In levels data, the same name at different levels makes separate boxes (by design). In pairs data, a typo makes a new box.</p>
+  <ol><li>Levels: move the name to the same level column in every row.</li><li>Pairs: check spelling; spaces and capitals are already ignored.</li></ol>
+  <h3><span class="n">5</span>Labels are cut off or overlap</h3>
+  <p class="cause"><b>Cause:</b> Small nodes or long names.</p>
+  <ol><li>Increase <b>Node padding</b> or <b>Node width</b>.</li><li>Try <b>Label rotation</b>, or click a label and reduce its size.</li></ol>
+  <h3><span class="n">6</span>Export PNG does nothing</h3>
+  <p class="cause"><b>Cause:</b> The browser blocked the download, or the export window is open behind something.</p>
+  <ol><li>Look for a blocked-download icon in the address bar and allow downloads for this page.</li><li>If the hub is open inside SharePoint or Teams, click <b>New tab</b> in the hub (top right) and export from there.</li></ol>
+  <div class="callout note"><span class="t">Note</span><p>Still stuck? Press <kbd>F12</kbd>, open <b>Console</b>, and copy any red messages into an email to the tool owner along with your data (or a sample of it).</p></div>
+</section>
+<section class="g-sec" id="reference">
+  <h2>Reference</h2>
+  <ul><li>Up to 6 levels; any number of rows. Values must be above 0.</li><li>A label shows its name and total, e.g. <i>Salaries (450,000)</i>.</li><li>Text styling is remembered by the label's wording, so a label whose value changes starts unstyled.</li></ul>
+  <details class="g-more"><summary>For whoever maintains this tool</summary>
+    <p>The tool is the single page <code>tools/sankey/index.html</code>. Its look comes from the shared files in <code>hub/</code> (<code>theme.css</code>, <code>tool.css</code>), <code>export.js</code> (Export PNG) and <code>textstyle.js</code> (click-to-style text). See <code>MAINTAINING.md</code> at the top of the project for how to change it. This guide is <code>tools/sankey/guide.html</code>; its pictures are in <code>tools/sankey/guide/</code> and can be retaken with <code>python hub/guide-screenshots.py sankey</code>.</p>
+  </details>
+</section>
+
+<p class="g-foot">Tools Hub · Sankey Diagram guide · Nothing you enter in the tools is stored.</p>
+</div>
+</body>
+</html>

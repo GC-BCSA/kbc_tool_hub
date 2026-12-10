@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Waterfall — Chart Builder</title>
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<link rel="icon" type="image/png" href="../../hub/img/favicon.png" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/png" href="../../hub/img/favicon-white.png" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="../../hub/theme.css">  <!-- shared colors, fonts, buttons, inputs -->
+<link rel="stylesheet" href="../../hub/tool.css">   <!-- shared tool layout -->
+<script src="../../hub/tool.js"></script>            <!-- light/dark mode, hub embedding -->
+<script src="../../hub/export.js"></script>          <!-- shared PNG export dialog -->
+<script src="../../hub/textstyle.js"></script>       <!-- click any chart text to style it -->
+<style>
+/* Styles used only by this tool. The shared look is in hub/theme.css and hub/tool.css. */
+.legend-row { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 18px; font-size: 13px; color: var(--text-2); }
+.leg { display: flex; align-items: center; gap: 7px; }
+.leg-dot { width: 10px; height: 10px; border-radius: 50%; }
+</style>
+</head>
+<body>
+<header>
+  <div class="tool-brand" data-kbc-hide-embedded>
+    <span class="tool-logo"><img class="logo-for-light" src="../../hub/img/kbc-logo.png" alt="KBC"><img class="logo-for-dark" src="../../hub/img/kbc-logo-white.png" alt="KBC"></span>
+    <div class="logo">Waterfall Chart<span>· Tools Hub</span></div>
+    <button class="icon-btn" type="button" data-kbc-theme-toggle></button>
+  </div>
+  <div class="header-actions">
+    <button class="hbtn primary" onclick="renderChart()">Render</button>
+    <button class="hbtn ghost" onclick="resetView()">Reset view</button>
+    <button class="hbtn green" onclick="exportPNG()">Export PNG</button>
+  </div>
+</header>
+<div class="main">
+  <div class="sidebar">
+    <div class="sidebar-body">
+      <div class="label">CSV data</div>
+      <textarea id="csvInput" data-kbc-prefill rows="14" placeholder="label,value,type
+Starting Budget,1000000,total
+New Contracts,350000,positive
+Lost Accounts,-120000,negative
+Upsells,85000,positive
+Churn,-60000,negative
+Q2 Subtotal,,subtotal
+New Hires,-200000,negative
+Efficiency Gains,45000,positive
+Final Total,,total"></textarea>
+      <div class="err-msg" id="errMsg"></div>
+      <div class="info-note">
+        type = <b>positive</b> | <b>negative</b> | <b>total</b> | <b>subtotal</b><br>
+        Leave value blank for totals/subtotals — they are calculated automatically.
+      </div>
+      <div style="margin-top:18px;">
+        <div class="label">Number format</div>
+        <div class="opt-row">
+          <select id="fmtSelect">
+            <option value=",.0f">Integer (1,000)</option>
+            <option value=",.2f">2 Decimal (1,000.00)</option>
+            <option value="$.0f">Dollar ($1,000)</option>
+            <option value="$.2f">Dollar Dec ($1,000.00)</option>
+            <option value=".3s">SI (1.00k / 1.00M)</option>
+          </select>
+        </div>
+        <div class="label">Connector lines</div>
+        <div class="opt-row">
+          <select id="connSelect">
+            <option value="yes" selected>Show</option>
+            <option value="no">Hide</option>
+          </select>
+        </div>
+        <div class="label">Value labels</div>
+        <div class="opt-row">
+          <select id="lblSelect">
+            <option value="both" selected>Value + Running Total</option>
+            <option value="value">Value Only</option>
+            <option value="none">None</option>
+          </select>
+        </div>
+        <div class="label">X axis title</div>
+        <div class="opt-row"><input type="text" id="xTitle" placeholder="e.g. Category" autocomplete="off"></div>
+        <div class="label">Y axis title</div>
+        <div class="opt-row"><input type="text" id="yTitle" placeholder="e.g. Amount ($)" autocomplete="off"></div>
+        <div class="label">X axis label angle</div>
+        <div class="opt-row">
+          <input type="range" id="xAngle" min="-90" max="0" step="15" value="-30">
+          <span class="val-badge" id="xAngleVal">-30°</span>
+        </div>
+      </div>
+      <div class="legend-row">
+        <div class="leg"><div class="leg-dot" style="background:#1a7a4a"></div>Positive</div>
+        <div class="leg"><div class="leg-dot" style="background:#c0392b"></div>Negative</div>
+        <div class="leg"><div class="leg-dot" style="background:#21409A"></div>Total</div>
+        <div class="leg"><div class="leg-dot" style="background:#E37222"></div>Subtotal</div>
+      </div>
+    </div>
+    <div class="sidebar-footer">
+      <button class="sbtn primary" onclick="renderChart()">Render</button>
+      <button class="sbtn" onclick="downloadTemplate()">CSV template</button>
+    </div>
+  </div>
+  <div class="chart-area">
+    <svg id="chart-svg" data-kbc-text-edit></svg>
+    <div class="chart-status" id="chartStatus">Paste data, then click Render.</div>
+  </div>
+</div>
+<div class="tooltip" id="tooltip"></div>
+<script>
+const TEMPLATE = `label,value,type
+Starting Budget,1000000,total
+New Contracts,350000,positive
+Lost Accounts,-120000,negative
+Upsells,85000,positive
+Churn,-60000,negative
+Q2 Subtotal,,subtotal
+New Hires,-200000,negative
+Efficiency Gains,45000,positive
+Final Total,,total`;
+
+function downloadTemplate() {
+  const b = new Blob([TEMPLATE],{type:'text/csv'});
+  const a = document.createElement('a'); a.href=URL.createObjectURL(b); a.download='waterfall_template.csv'; a.click();
+}
+
+function parseCSV(text) {
+  const lines = text.trim().split('\n').filter(l=>l.trim()&&!l.startsWith('#'));
+  if (!lines.length) throw new Error('No data');
+  const hdr = lines[0].split(',').map(h=>h.trim().toLowerCase());
+  const li=hdr.indexOf('label'), vi=hdr.indexOf('value'), ti=hdr.indexOf('type');
+  if (li<0||ti<0) throw new Error('CSV must have columns: label, value, type');
+  const rows = [];
+  for (let i=1;i<lines.length;i++) {
+    const cols = lines[i].split(',').map(c=>c.trim());
+    const label = cols[li]||''; const type = (cols[ti]||'positive').toLowerCase();
+    const rawV = vi>=0 ? cols[vi] : '';
+    const value = rawV===''?null:parseFloat(rawV.replace(/[^0-9.-]/g,''));
+    if (!label) continue;
+    rows.push({label, value, type});
+  }
+  return rows;
+}
+
+function computeBars(rows) {
+  let running = 0;
+  return rows.map(r => {
+    if (r.type==='total'||r.type==='subtotal') {
+      // A total with a value (e.g. a starting balance) sets the running total;
+      // a blank value means "show the running total so far".
+      if (r.value !== null && !isNaN(r.value)) running = r.value;
+      const bar = {label:r.label, type:r.type, start:0, end:running, value:running};
+      return bar;
+    }
+    const v = r.value||0;
+    const bar = {label:r.label, type:r.type, start:running, end:running+v, value:v};
+    running += v;
+    return bar;
+  });
+}
+
+let zoomBehavior;
+function renderChart() {
+  const errEl = document.getElementById('errMsg'); errEl.style.display='none';
+  try {
+    const rows = parseCSV(document.getElementById('csvInput').value);
+    const bars = computeBars(rows);
+    drawWaterfall(bars);
+    document.getElementById('chartStatus').textContent = `${bars.length} bars · range ${d3.format(',.0f')(d3.min(bars,d=>Math.min(d.start,d.end)))} to ${d3.format(',.0f')(d3.max(bars,d=>Math.max(d.start,d.end)))}`;
+  } catch(e){ errEl.textContent=e.message; errEl.style.display='block'; }
+}
+
+function drawWaterfall(bars) {
+  const svgEl = document.getElementById('chart-svg');
+  const W=svgEl.clientWidth||800, H=svgEl.clientHeight||560;
+  // Axis label options
+  const xTitle = document.getElementById('xTitle').value.trim();
+  const yTitle = document.getElementById('yTitle').value.trim();
+  const xAngle = +document.getElementById('xAngle').value;
+  const tilt = Math.abs(Math.sin(xAngle*Math.PI/180));
+  const margin={top:40,right:20,bottom:Math.round(34+tilt*64)+(xTitle?26:0),left:80+(yTitle?24:0)};
+  const iW=W-margin.left-margin.right, iH=H-margin.top-margin.bottom;
+  const showConn = document.getElementById('connSelect').value==='yes';
+  const lblMode  = document.getElementById('lblSelect').value;
+  const fmtStr   = document.getElementById('fmtSelect').value;
+  const fmt = fmtStr.startsWith('$') ? v=>d3.format(fmtStr.slice(1))(v).replace(/^/,'$') : d3.format(fmtStr);
+
+  const colors = {positive:'#1a7a4a',negative:'#c0392b',total:'#21409A',subtotal:'#E37222'};
+  const allVals = bars.flatMap(b=>[b.start,b.end]);
+  const yMin=d3.min(allVals), yMax=d3.max(allVals);
+  const yPad=(yMax-yMin)*0.12;
+
+  const x = d3.scaleBand().domain(bars.map(b=>b.label)).range([0,iW]).padding(0.25);
+  const y = d3.scaleLinear().domain([yMin-yPad, yMax+yPad]).range([iH,0]);
+
+  const svg = d3.select(svgEl); svg.selectAll('*').remove();
+  svg.attr('viewBox',`0 0 ${W} ${H}`);
+  const g = svg.append('g').attr('transform',`translate(${margin.left},${margin.top})`);
+
+  if (!zoomBehavior) {
+    zoomBehavior = d3.zoom().scaleExtent([0.5,8]).on('zoom',e=>g.attr('transform',`translate(${margin.left+e.transform.x},${margin.top+e.transform.y})scale(${e.transform.k})`));
+    svg.call(zoomBehavior); svg.on('dblclick.zoom',null);
+  } else svg.call(zoomBehavior);
+
+  // grid
+  g.append('g').attr('class','grid')
+    .call(d3.axisLeft(y).tickSize(-iW).tickFormat(''))
+    .selectAll('line').attr('stroke','rgba(255,255,255,0.06)');
+  g.select('.grid .domain').remove();
+
+  // axes
+  g.append('g').attr('transform',`translate(0,${iH})`).call(d3.axisBottom(x))
+    .selectAll('text').attr('fill','rgba(255,255,255,0.7)').attr('font-family','var(--font-mono)').attr('font-size',10)
+    .attr('transform',xAngle?`rotate(${xAngle})`:null).attr('text-anchor',xAngle?'end':'middle')
+    .attr('dx',xAngle?'-4':'0').attr('dy',xAngle?(xAngle<=-75?'0.32em':'0.35em'):'0.9em');
+  // Axis titles
+  if (xTitle) g.append('text').attr('class','axis-title').attr('x',iW/2).attr('y',iH+margin.bottom-10)
+    .attr('text-anchor','middle').attr('fill','rgba(255,255,255,0.85)').attr('font-family','var(--font-mono)').attr('font-size',12).text(xTitle);
+  if (yTitle) g.append('text').attr('class','axis-title').attr('transform','rotate(-90)').attr('x',-iH/2).attr('y',-margin.left+16)
+    .attr('text-anchor','middle').attr('fill','rgba(255,255,255,0.85)').attr('font-family','var(--font-mono)').attr('font-size',12).text(yTitle);
+  g.append('g').call(d3.axisLeft(y).ticks(6).tickFormat(fmt))
+    .selectAll('text').attr('fill','rgba(255,255,255,0.7)').attr('font-family','var(--font-mono)').attr('font-size',10);
+  g.selectAll('.domain').attr('stroke','rgba(255,255,255,0.2)');
+  g.selectAll('.tick line').attr('stroke','rgba(255,255,255,0.2)');
+
+  // zero line
+  if (yMin<0&&yMax>0) g.append('line').attr('x1',0).attr('x2',iW).attr('y1',y(0)).attr('y2',y(0)).attr('stroke','rgba(255,255,255,0.25)').attr('stroke-dasharray','4,3');
+
+  const tooltip = document.getElementById('tooltip');
+
+  // bars
+  bars.forEach((b,i) => {
+    const bx=x(b.label), bw=x.bandwidth();
+    const yTop=y(Math.max(b.start,b.end)), bH=Math.abs(y(b.start)-y(b.end));
+    const col=colors[b.type]||(b.value>=0?colors.positive:colors.negative);
+    const rect=g.append('rect').attr('x',bx).attr('y',yTop).attr('width',bw).attr('height',Math.max(2,bH))
+      .attr('fill',col).attr('rx',2).attr('opacity',0.9);
+    rect.on('mouseover',function(e){ d3.select(this).attr('opacity',1); tooltip.style.display='block'; tooltip.innerHTML=`${b.label}: <b>${fmt(b.value)}</b> → <b>${fmt(b.end)}</b>`; })
+       .on('mousemove',e=>{ tooltip.style.left=(e.clientX+14)+'px'; tooltip.style.top=(e.clientY-8)+'px'; })
+       .on('mouseout',function(){ d3.select(this).attr('opacity',0.9); tooltip.style.display='none'; });
+
+    if (lblMode!=='none') {
+      const isAbove = b.value>=0 || b.type==='total'||b.type==='subtotal';
+      const ly = isAbove ? yTop-4 : yTop+Math.max(2,bH)+12;
+      g.append('text').attr('x',bx+bw/2).attr('y',ly).attr('text-anchor','middle')
+        .attr('fill','rgba(255,255,255,0.9)').attr('font-family','var(--font-mono)').attr('font-size',9)
+        .text(b.type==='total'||b.type==='subtotal' ? fmt(b.end) : fmt(b.value));
+      if (lblMode==='both' && b.type!=='total'&&b.type!=='subtotal') {
+        g.append('text').attr('x',bx+bw/2).attr('y',ly-11).attr('text-anchor','middle')
+          .attr('fill','rgba(255,255,255,0.45)').attr('font-family','var(--font-mono)').attr('font-size',8)
+          .text(fmt(b.end));
+      }
+    }
+
+    // connector
+    if (showConn && i<bars.length-1) {
+      const nb=bars[i+1];
+      const connY = (nb.type==='total'||nb.type==='subtotal') ? y(b.end) : y(b.end);
+      g.append('line').attr('x1',bx+bw).attr('x2',x(nb.label)).attr('y1',connY).attr('y2',connY)
+        .attr('stroke','rgba(255,255,255,0.2)').attr('stroke-dasharray','3,2').attr('stroke-width',1);
+    }
+  });
+}
+
+function resetView(){ if(zoomBehavior) d3.select('#chart-svg').transition().duration(400).call(zoomBehavior.transform,d3.zoomIdentity); }
+
+// Export PNG: shared dialog (aspect ratio, background, position) in hub/export.js
+function exportPNG(){
+  KBCExport.open({ svg: document.getElementById('chart-svg'), name: 'waterfall', crop: true, background: '#1c2733' });
+}
+
+// Axis label options redraw straight away.
+['xTitle','yTitle'].forEach(id => document.getElementById(id).addEventListener('input', () => { try{renderChart();}catch(e){} }));
+document.getElementById('xAngle').addEventListener('input', function(){ document.getElementById('xAngleVal').textContent=this.value+'°'; try{renderChart();}catch(e){} });
+window.addEventListener('load',renderChart);
+window.addEventListener('resize',()=>{ try{renderChart();}catch(e){} });
+</script>
+</body>
+</html>

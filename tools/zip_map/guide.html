@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZIP Series Plotter: how to use it</title>
+<link rel="icon" type="image/png" href="../../hub/img/favicon.png" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/png" href="../../hub/img/favicon-white.png" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="../../hub/theme.css">
+<link rel="stylesheet" href="../../hub/guide.css">
+<script src="../../hub/tool.js"></script>
+<!--
+  VISUAL GUIDE for ZIP Series Plotter. Opened by the tool's Help button.
+  Edit the text here directly. Pictures are in guide/ and can be retaken with
+  hub/guide-screenshots.py after the tool's look changes.
+-->
+</head>
+<body>
+<div class="scene"></div>
+<div class="g-wrap">
+
+<div class="g-top">
+  <span class="tool-logo"><img class="logo-for-light" src="../../hub/img/kbc-logo.png" alt="KBC"><img class="logo-for-dark" src="../../hub/img/kbc-logo-white.png" alt="KBC"></span>
+  <span class="crumb">Tools Hub · <b>ZIP Series Plotter</b> guide</span>
+  <span class="spacer"></span>
+  <a class="btn primary" href="index.html">Open the tool</a>
+  <button class="icon-btn" type="button" data-kbc-theme-toggle></button>
+</div>
+
+<header class="g-hero">
+  <h1>ZIP Series Plotter</h1>
+  <p class="tagline">Drop sets of ZIP codes on a U.S. map, each in its own color and shape.</p>
+  <img class="shot" src="guide/hero.png" alt="A U.S. map with two series of ZIP code pins and two states filled" loading="lazy">
+  <p class="caption">Two series of ZIP codes, with Pennsylvania and New York filled.</p>
+  <p class="intro">Paste up to 200 ZIP codes per series (up to 10 series), choose a color and pin shape for each, optionally fill whole states, and export a high-resolution map.</p>
+</header>
+<section class="g-sec" id="contents">
+  <h2>Contents</h2>
+  <table class="g-contents"><tbody><tr><td><a href="#quick-start">Quick start</a></td><td>From ZIP codes to map</td></tr><tr><td><a href="#what-you-need">What you need</a></td><td>What you can paste</td></tr><tr><td><a href="#screen">The screen at a glance</a></td><td>Every control, numbered</td></tr><tr><td><a href="#steps">Step by step</a></td><td>Series, states, views, export</td></tr><tr><td><a href="#troubleshooting">Troubleshooting</a></td><td>Fixes for common problems</td></tr><tr><td><a href="#reference">Reference</a></td><td>Limits and data sources</td></tr></tbody></table>
+</section>
+<section class="g-sec" id="quick-start">
+  <h2>Quick start</h2>
+  <div class="g-quick"><div><b class="step">1. Paste ZIP codes</b>In <b>Series 1</b>, paste ZIP codes separated by commas, spaces or new lines.</div><div><b class="step">2. Plot</b>Click <b>Plot ZIPs</b> (top bar).</div><div><b class="step">3. Style</b>Pick a color, shape and size. Add more series with <b>+ Add series</b>.</div><div><b class="step">4. Export</b>Click <b>Export PNG</b>, choose a shape and background, download.</div></div>
+  <div class="callout"><span class="t">Important</span><p>Nothing is saved. Switching to another tool, refreshing or closing the page clears what you entered, so <b>export your result before you leave</b> and keep your data in Excel or SharePoint.</p></div>
+</section>
+<section class="g-sec" id="what-you-need">
+  <h2>What you need</h2>
+  <ul><li>ZIP codes: 5 digits, separated by commas, spaces or new lines. Up to 200 per series, 10 series.</li><li>Optional whole states per series: full names, abbreviations or FIPS codes, in any mix (<code>Texas, CA, 36</code>).</li><li>An internet connection: ZIP locations are looked up online.</li></ul>
+</section>
+<section class="g-sec" id="screen">
+  <h2>The screen at a glance</h2>
+  <img class="shot" src="guide/tour.png" alt="The ZIP Series Plotter screen with numbered callouts" loading="lazy">
+  <table style="margin-top:16px"><thead><tr><th>#</th><th>What it is</th><th>What it does</th></tr></thead><tbody><tr><td class="num"><span>1</span></td><td><b>Map view</b></td><td><b>US + AK/HI</b> (with insets), <b>Lower 48</b> or <b>World</b>.</td></tr><tr><td class="num"><span>2</span></td><td><b>Plot ZIPs</b></td><td>Looks up and draws every series.</td></tr><tr><td class="num"><span>3</span></td><td><b>Water</b></td><td>Shows or hides the water background.</td></tr><tr><td class="num"><span>4</span></td><td><b>Legend</b></td><td>Shows or hides the legend box.</td></tr><tr><td class="num"><span>5</span></td><td><b>Reset view</b></td><td>Undoes zooming and panning.</td></tr><tr><td class="num"><span>6</span></td><td><b>Export PNG</b></td><td>Opens the export window: aspect ratio, background, position.</td></tr><tr><td class="num"><span>7</span></td><td><b>Series card</b></td><td>Name, color, shape, size, border, ZIP codes and whole states for one series.</td></tr><tr><td class="num"><span>8</span></td><td><b>+ Add series</b></td><td>Adds another series (up to 10). <b>Clear all</b> removes them all.</td></tr><tr><td class="num"><span>9</span></td><td><b>Territory insets</b></td><td>Turn the boxes for MP, GU, AS, VI and PR on or off.</td></tr><tr><td class="num"><span>10</span></td><td><b>Legend box</b></td><td>One entry per visible series.</td></tr><tr><td class="num"><span>11</span></td><td><b>Map</b></td><td>Scroll to zoom, drag to pan. Hover a pin for details.</td></tr></tbody></table>
+</section>
+<section class="g-sec" id="steps">
+  <h2>Step by step</h2>
+  <h3 id="step-1"><span class="n">1</span>Fill in a series</h3>
+  <div class="g-step"><img class="shot" src="guide/card.png" alt="A series card with color, shape, size, border, ZIP codes and states" loading="lazy"><div><ol><li>Click the series name to rename it (the legend uses it).</li><li><b>Color:</b> pick a color or type a hex code. <b>Shape:</b> circle, square, diamond, triangle or star. <b>Size</b> and <b>Border</b>.</li><li>Paste ZIP codes into the large box.</li><li>Optional: type whole states in the box below to fill them in the series color.</li><li>Click <b>Plot ZIPs</b>. The card shows how many plotted and failed.</li></ol></div></div>
+  <h3 id="step-2"><span class="n">2</span>Add series and insets</h3>
+  <div class="g-step"><img class="shot" src="guide/bottom.png" alt="Territory insets and the Add series button" loading="lazy"><div><ol><li><b>+ Add series</b> adds another card; <b>Hide</b> hides a series, <b>Delete</b> removes it.</li><li><b>Territory insets</b> (US + AK/HI view): turn individual territory boxes on or off.</li></ol></div></div>
+  <h3 id="step-3"><span class="n">3</span>Export a PNG</h3>
+  <div class="g-step"><img class="shot" src="guide/export.png" alt="The Export PNG window with aspect ratios, background and a preview" loading="lazy"><div><ol>
+<li>Click <b>Export PNG</b> (top right). A preview window opens with the map exactly as it looks on screen, including any zoom.</li>
+<li><b>Aspect ratio:</b> pick <b>1:1</b>, <b>2:3</b>, <b>3:2</b>, <b>4:5</b>, <b>5:4</b> or <b>16:9</b> (slides). The size in pixels is shown top right; the short side is always 2000 px.</li>
+<li><b>Background:</b> <b>Solid</b> or <b>Transparent</b> (for placing on a colored slide). The checkerboard shows what will be see-through.</li>
+<li><b>Drag</b> the map in the preview to move it within the image. <b>Center</b> puts it back in the middle.</li>
+<li>Click <b>Download PNG</b>. <b>Cancel</b>, <kbd>Esc</kbd> or clicking outside the window closes it.</li>
+</ol></div></div>
+</section>
+<section class="g-sec g-ts" id="troubleshooting">
+  <h2>Troubleshooting</h2>
+  <h3><span class="n">1</span>My data disappeared</h3>
+  <p class="cause"><b>Cause:</b> Nothing is stored: switching tools, refreshing or closing the page clears it.</p>
+  <ol><li>Keep your data in Excel or a CSV file and paste it in each time.</li><li>Export the result before leaving the tool.</li></ol>
+  <h3><span class="n">2</span>Some ZIP codes “failed”</h3>
+  <p class="cause"><b>Cause:</b> The ZIP code does not exist, is a PO-box-only code, or the lookup service could not be reached.</p>
+  <ol><li>Check the codes are 5 digits (keep leading zeros: <code>02108</code>).</li><li>Check your internet connection and click <b>Plot ZIPs</b> again.</li></ol>
+  <h3><span class="n">3</span>A state did not fill</h3>
+  <p class="cause"><b>Cause:</b> The name was not recognized (it is listed in red on the card), or the view does not show it.</p>
+  <ol><li>Check the spelling, or use the 2-letter abbreviation.</li><li>Alaska, Hawaii and territories are not drawn in <b>Lower 48</b>.</li></ol>
+  <h3><span class="n">4</span>Export PNG does nothing</h3>
+  <p class="cause"><b>Cause:</b> The browser blocked the download, or the export window is open behind something.</p>
+  <ol><li>Look for a blocked-download icon in the address bar and allow downloads for this page.</li><li>If the hub is open inside SharePoint or Teams, click <b>New tab</b> in the hub (top right) and export from there.</li></ol>
+  <div class="callout note"><span class="t">Note</span><p>Still stuck? Press <kbd>F12</kbd>, open <b>Console</b>, and copy any red messages into an email to the tool owner along with your data (or a sample of it).</p></div>
+</section>
+<section class="g-sec" id="reference">
+  <h2>Reference</h2>
+  <ul><li>ZIP code locations are looked up on the free service <b>api.zippopotam.us</b>: the ZIP codes you enter are sent there. Don't enter anything confidential alongside them.</li><li>Map shapes come from the U.S. Census Bureau (via the us-atlas and world-atlas packages).</li><li>The legend box is not part of the exported image.</li></ul>
+  <details class="g-more"><summary>For whoever maintains this tool</summary>
+    <p>The tool is the single page <code>tools/zip_map/index.html</code>. Its look comes from the shared files in <code>hub/</code> (<code>theme.css</code>, <code>tool.css</code>), <code>export.js</code> (Export PNG) and <code>textstyle.js</code> (click-to-style text). See <code>MAINTAINING.md</code> at the top of the project for how to change it. This guide is <code>tools/zip_map/guide.html</code>; its pictures are in <code>tools/zip_map/guide/</code> and can be retaken with <code>python hub/guide-screenshots.py zip_map</code>.</p>
+  </details>
+</section>
+
+<p class="g-foot">Tools Hub · ZIP Series Plotter guide · Nothing you enter in the tools is stored.</p>
+</div>
+</body>
+</html>

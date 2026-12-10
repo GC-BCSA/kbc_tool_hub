@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gantt Chart Builder: how to use it</title>
+<link rel="icon" type="image/png" href="../../hub/img/favicon.png" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/png" href="../../hub/img/favicon-white.png" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="../../hub/theme.css">
+<link rel="stylesheet" href="../../hub/guide.css">
+<script src="../../hub/tool.js"></script>
+<!--
+  VISUAL GUIDE for Gantt Chart Builder. Opened by the tool's Help button.
+  Edit the text here directly. Pictures are in guide/ and can be retaken with
+  hub/guide-screenshots.py after the tool's look changes.
+-->
+</head>
+<body>
+<div class="scene"></div>
+<div class="g-wrap">
+
+<div class="g-top">
+  <span class="tool-logo"><img class="logo-for-light" src="../../hub/img/kbc-logo.png" alt="KBC"><img class="logo-for-dark" src="../../hub/img/kbc-logo-white.png" alt="KBC"></span>
+  <span class="crumb">Tools Hub · <b>Gantt Chart Builder</b> guide</span>
+  <span class="spacer"></span>
+  <a class="btn primary" href="index.html">Open the tool</a>
+  <button class="icon-btn" type="button" data-kbc-theme-toggle></button>
+</div>
+
+<header class="g-hero">
+  <h1>Gantt Chart Builder</h1>
+  <p class="tagline">Paste a task list and get a clean timeline you can drop into a slide.</p>
+  <img class="shot" src="guide/hero.png" alt="A Gantt chart with tasks colored by group on a dark background" loading="lazy">
+  <p class="caption">The example project that opens with the tool.</p>
+  <p class="intro">Each row of your list becomes a bar from its start date to its end date, colored by group, owner or progress. Add axis titles, change how dates are written, restyle any text and export a PNG at the shape you need.</p>
+</header>
+<section class="g-sec" id="contents">
+  <h2>Contents</h2>
+  <table class="g-contents"><tbody><tr><td><a href="#quick-start">Quick start</a></td><td>From data to picture in four steps</td></tr><tr><td><a href="#what-you-need">What you need</a></td><td>The columns your CSV needs</td></tr><tr><td><a href="#screen">The screen at a glance</a></td><td>Every button, numbered</td></tr><tr><td><a href="#steps">Step by step</a></td><td>Data, options, axis labels, text, export</td></tr><tr><td><a href="#troubleshooting">Troubleshooting</a></td><td>Fixes for common problems</td></tr><tr><td><a href="#reference">Reference</a></td><td>Limits and details</td></tr></tbody></table>
+</section>
+<section class="g-sec" id="quick-start">
+  <h2>Quick start</h2>
+  <div class="g-quick"><div><b class="step">1. Get your data</b>Fill in the <b>CSV template</b> in Excel, or edit the example in the <b>CSV data</b> box.</div><div><b class="step">2. Paste and render</b>Paste your rows into <b>CSV data</b> and click <b>Render</b>.</div><div><b class="step">3. Adjust</b>Change the options in the left panel. Click any text in the chart to restyle it.</div><div><b class="step">4. Export</b>Click <b>Export PNG</b>, pick a shape and background, and download.</div></div>
+  <div class="callout"><span class="t">Important</span><p>Nothing is saved. Switching to another tool, refreshing or closing the page clears what you entered, so <b>export your result before you leave</b> and keep your data in Excel or SharePoint.</p></div>
+</section>
+<section class="g-sec" id="what-you-need">
+  <h2>What you need</h2>
+  <ul><li>A list of tasks with a start and end date (one row each).</li><li>Optional: who owns each task, a group or phase, and how complete it is.</li></ul><table><thead><tr><th>Column</th><th>Needed?</th><th>What to put in it</th></tr></thead><tbody><tr><td><code>task</code></td><td>Yes</td><td>The task name, shown on the left.</td></tr><tr><td><code>start</code></td><td>Yes</td><td>Start date as <code>YYYY-MM-DD</code>, e.g. <code>2026-01-08</code>.</td></tr><tr><td><code>end</code></td><td>Yes</td><td>End date as <code>YYYY-MM-DD</code>.</td></tr><tr><td><code>owner</code></td><td>No</td><td>Name shown inside the bar.</td></tr><tr><td><code>group</code></td><td>No</td><td>Phase or workstream; groups get their own color and separator lines.</td></tr><tr><td><code>pct_complete</code></td><td>No</td><td>Progress 0–100; the done part of the bar is shaded.</td></tr></tbody></table><pre>task,owner,start,end,group,pct_complete
+Discovery,Amy,2026-01-08,2026-01-19,Planning,100
+Architecture,Amy,2026-02-05,2026-02-23,Design,80</pre>
+</section>
+<section class="g-sec" id="screen">
+  <h2>The screen at a glance</h2>
+  <img class="shot" src="guide/tour.png" alt="The Gantt Chart Builder screen with numbered callouts" loading="lazy">
+  <table style="margin-top:16px"><thead><tr><th>#</th><th>What it is</th><th>What it does</th></tr></thead><tbody><tr><td class="num"><span>1</span></td><td><b>CSV data</b></td><td>Paste or type your data here. It starts with a working example.</td></tr><tr><td class="num"><span>2</span></td><td><b>Options</b></td><td>How the chart looks: colors, row height, today line, task labels, axis titles and dates.</td></tr><tr><td class="num"><span>3</span></td><td><b>Render</b></td><td>Draws the chart from the data box (also in the top bar).</td></tr><tr><td class="num"><span>4</span></td><td><b>CSV template</b></td><td>Downloads an example CSV file to fill in with Excel.</td></tr><tr><td class="num"><span>5</span></td><td><b>Chart</b></td><td>Your chart. Scroll to zoom, drag to pan. Click any text to style it.</td></tr><tr><td class="num"><span>6</span></td><td><b>Reset view</b></td><td>Undoes zooming and panning.</td></tr><tr><td class="num"><span>7</span></td><td><b>Export PNG</b></td><td>Opens the export window: aspect ratio, background, position.</td></tr><tr><td class="num"><span>8</span></td><td><b>Light / dark</b></td><td>Switches the page between dark and light. The chart itself stays dark.</td></tr><tr><td class="num"><span>9</span></td><td><b>Status</b></td><td>A short summary of what was drawn (counts and range).</td></tr></tbody></table>
+</section>
+<section class="g-sec" id="steps">
+  <h2>Step by step</h2>
+  <h3 id="step-1"><span class="n">1</span>Add your tasks</h3>
+  <div class="g-step"><img class="shot" src="guide/data.png" alt="The CSV data box with the example tasks" loading="lazy"><div><ol><li>Replace the example in <b>CSV data</b> with your rows (keep the header row).</li><li>Dates must be <code>YYYY-MM-DD</code>. In Excel, format the date columns as <i>yyyy-mm-dd</i> before saving as CSV.</li><li>Click <b>Render</b>.</li></ol></div></div>
+  <h3 id="step-2"><span class="n">2</span>Choose how it looks</h3>
+  <div class="g-step"><img class="shot" src="guide/options.png" alt="The chart options" loading="lazy"><div><ol><li><b>Color by:</b> <b>Group</b>, <b>Owner</b> or <b>% Complete</b>.</li><li><b>Row height:</b> drag to make bars thicker or thinner.</li><li><b>Today line:</b> a dashed yellow line at today's date (<b>Show</b>/<b>Hide</b>).</li><li><b>Task labels:</b> owner name <b>Inside bar</b>, <b>Right of bar</b> or <b>None</b>.</li></ol></div></div>
+  <h3 id="step-3"><span class="n">3</span>Label the axes</h3>
+  <div class="g-step"><img class="shot" src="guide/axis.png" alt="Axis title, date format and date angle options" loading="lazy"><div><ol><li><b>Timeline (X axis) title</b> and <b>Tasks (Y axis) title</b>: type a title, or leave blank for none.</li><li><b>Date format:</b> <b>Jan 07</b>, <b>07 Jan</b>, <b>01/07</b>, <b>01/07/26</b>, <b>2026-01-07</b> or <b>Jan 2026</b>.</li><li><b>Date label angle:</b> tilt the dates (0° to −90°) when they crowd together.</li><li>The chart redraws as you type.</li></ol></div></div>
+  <h3 id="step-4"><span class="n">4</span>Style any text</h3>
+  <div class="g-step"><img class="shot" src="guide/textstyle.png" alt="The Text style window: font, size, color, bold, italic, underline" loading="lazy"><div><ol>
+<li><b>Click any text</b> in the chart: a label, an axis value or a title. It glows and the <b>Text style</b> window opens beside it.</li>
+<li>Pick a <b>Font</b> (12 choices, including Times New Roman, Arial and Courier New), a <b>Size</b> and a <b>Color</b>, and toggle <b>B</b>old, <i>I</i>talic or <u>U</u>nderline. Changes show straight away.</li>
+<li><b>Reset</b> undoes changes to that one piece of text.</li>
+<li><b>Apply to all text</b> gives every piece of text in the chart the style shown; <b>Reset all</b> undoes every text change.</li>
+<li>Styling is included in <b>Export PNG</b>. It stays while the page is open and clears when you close or reload it.</li>
+</ol></div></div>
+  <h3 id="step-5"><span class="n">5</span>Export a PNG</h3>
+  <div class="g-step"><img class="shot" src="guide/export.png" alt="The Export PNG window with aspect ratios, background and a preview" loading="lazy"><div><ol>
+<li>Click <b>Export PNG</b> (top right). A preview window opens with the chart exactly as it looks on screen, including any zoom.</li>
+<li><b>Aspect ratio:</b> pick <b>1:1</b>, <b>2:3</b>, <b>3:2</b>, <b>4:5</b>, <b>5:4</b> or <b>16:9</b> (slides). The size in pixels is shown top right; the short side is always 2000 px.</li>
+<li><b>Background:</b> <b>Solid</b> or <b>Transparent</b> (for placing on a colored slide). The checkerboard shows what will be see-through.</li>
+<li><b>Drag</b> the chart in the preview to move it within the image. <b>Center</b> puts it back in the middle.</li>
+<li>Click <b>Download PNG</b>. <b>Cancel</b>, <kbd>Esc</kbd> or clicking outside the window closes it.</li>
+</ol></div></div>
+</section>
+<section class="g-sec g-ts" id="troubleshooting">
+  <h2>Troubleshooting</h2>
+  <h3><span class="n">1</span>The chart is empty or a red message appears under the data box</h3>
+  <p class="cause"><b>Cause:</b> The header row is missing or misspelled, or a row has the wrong number of commas.</p>
+  <ol><li>Check the first row has the column names exactly as listed in <a href="#what-you-need">What you need</a>.</li><li>Values cannot contain commas: write <code>1200000</code>, not <code>1,200,000</code>, and avoid commas in names.</li><li>Click <b>CSV template</b> and compare your file with it.</li></ol>
+  <h3><span class="n">2</span>My data disappeared</h3>
+  <p class="cause"><b>Cause:</b> Nothing is stored: switching tools, refreshing or closing the page clears it.</p>
+  <ol><li>Keep your data in Excel or a CSV file and paste it in each time.</li><li>Export the result before leaving the tool.</li></ol>
+  <h3><span class="n">3</span>Some tasks are missing</h3>
+  <p class="cause"><b>Cause:</b> Their dates could not be read.</p>
+  <ol><li>Use <code>YYYY-MM-DD</code> for both dates.</li><li>Make sure <b>end</b> is not before <b>start</b>.</li></ol>
+  <h3><span class="n">4</span>Dates on the timeline overlap</h3>
+  <p class="cause"><b>Cause:</b> The window is narrow or the date format is long.</p>
+  <ol><li>Set <b>Date label angle</b> to −45° or −90°.</li><li>Pick a shorter <b>Date format</b> such as <b>01/07</b>.</li></ol>
+  <h3><span class="n">5</span>Export PNG does nothing</h3>
+  <p class="cause"><b>Cause:</b> The browser blocked the download, or the export window is open behind something.</p>
+  <ol><li>Look for a blocked-download icon in the address bar and allow downloads for this page.</li><li>If the hub is open inside SharePoint or Teams, click <b>New tab</b> in the hub (top right) and export from there.</li></ol>
+  <div class="callout note"><span class="t">Note</span><p>Still stuck? Press <kbd>F12</kbd>, open <b>Console</b>, and copy any red messages into an email to the tool owner along with your data (or a sample of it).</p></div>
+</section>
+<section class="g-sec" id="reference">
+  <h2>Reference</h2>
+  <ul><li>Task names longer than 22 characters are shortened on the chart (hover over the bar to see the full name and dates).</li><li>The legend shows up to 8 groups or owners.</li><li>The CSV reader splits on commas only, so values cannot contain commas.</li></ul>
+  <details class="g-more"><summary>For whoever maintains this tool</summary>
+    <p>The tool is the single page <code>tools/gantt/index.html</code>. Its look comes from the shared files in <code>hub/</code> (<code>theme.css</code>, <code>tool.css</code>), <code>export.js</code> (Export PNG) and <code>textstyle.js</code> (click-to-style text). See <code>MAINTAINING.md</code> at the top of the project for how to change it. This guide is <code>tools/gantt/guide.html</code>; its pictures are in <code>tools/gantt/guide/</code> and can be retaken with <code>python hub/guide-screenshots.py gantt</code>.</p>
+  </details>
+</section>
+
+<p class="g-foot">Tools Hub · Gantt Chart Builder guide · Nothing you enter in the tools is stored.</p>
+</div>
+</body>
+</html>
